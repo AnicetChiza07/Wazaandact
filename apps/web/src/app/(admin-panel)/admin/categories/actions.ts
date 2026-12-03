@@ -85,7 +85,7 @@ export async function countRelatedItems(type: CategoryType, categoryId: string):
 
 export async function createCategory(type: CategoryType, data: CategoryFormData): Promise<ActionResult> {
     if (!isValidCategoryType(type)) return { success: false, error: "Type invalide." };
-    if (!data.nameFr.trim()) return { success: false, error: "Le nom français est requis." };
+    if (!data.nameFr.trim()) return { success: false, error: "Le nom fran\u00e7ais est requis." };
     if (!data.nameEn.trim()) return { success: false, error: "Le nom anglais est requis." };
 
     const slugFr = generateSlug(data.nameFr);
@@ -107,17 +107,17 @@ export async function createCategory(type: CategoryType, data: CategoryFormData)
         }
     } catch (error: unknown) {
         const err = error as { code?: string };
-        if (err?.code === "P2002") return { success: false, error: "Une catégorie avec ce nom existe déjà." };
-        return { success: false, error: "Erreur lors de la création." };
+        if (err?.code === "P2002") return { success: false, error: "Une cat\u00e9gorie avec ce nom existe d\u00e9j\u00e0." };
+        return { success: false, error: "Erreur lors de la cr\u00e9ation." };
     }
 
     revalidatePath("/admin/categories");
-    return { success: true };
+    return { success: true, message: "Cat\u00e9gorie cr\u00e9\u00e9e avec succ\u00e8s." };
 }
 
 export async function updateCategory(type: CategoryType, categoryId: string, data: CategoryFormData): Promise<ActionResult> {
     if (!isValidCategoryType(type)) return { success: false, error: "Type invalide." };
-    if (!data.nameFr.trim()) return { success: false, error: "Le nom français est requis." };
+    if (!data.nameFr.trim()) return { success: false, error: "Le nom fran\u00e7ais est requis." };
     if (!data.nameEn.trim()) return { success: false, error: "Le nom anglais est requis." };
 
     const slugFr = generateSlug(data.nameFr);
@@ -153,12 +153,12 @@ export async function updateCategory(type: CategoryType, categoryId: string, dat
         });
     } catch (error: unknown) {
         const err = error as { code?: string };
-        if (err?.code === "P2002") return { success: false, error: "Une catégorie avec ce nom existe déjà." };
+        if (err?.code === "P2002") return { success: false, error: "Une cat\u00e9gorie avec ce nom existe d\u00e9j\u00e0." };
         return { success: false, error: "Erreur lors de la modification." };
     }
 
     revalidatePath("/admin/categories");
-    return { success: true };
+    return { success: true, message: "Cat\u00e9gorie modifi\u00e9e avec succ\u00e8s." };
 }
 
 export async function deleteCategory(type: CategoryType, categoryId: string): Promise<ActionResult> {
@@ -177,15 +177,6 @@ export async function deleteCategory(type: CategoryType, categoryId: string): Pr
         return { success: false, error: "Erreur lors de la suppression." };
     }
 
-    // Dans createCategory, à la fin :
     revalidatePath("/admin/categories");
-    return { success: true, message: "Catégorie créée avec succès." };
-
-    // Dans updateCategory, à la fin :
-    revalidatePath("/admin/categories");
-    return { success: true, message: "Catégorie modifiée avec succès." };
-
-    // Dans deleteCategory, à la fin :
-    revalidatePath("/admin/categories");
-    return { success: true, message: "Catégorie supprimée avec succès." };
+    return { success: true, message: "Cat\u00e9gorie supprim\u00e9e avec succ\u00e8s." };
 }

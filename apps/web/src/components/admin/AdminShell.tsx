@@ -34,8 +34,8 @@ const NAV_CATEGORIES: AdminNavCategory[] = [
         items: [
             { name: "Articles", href: "/admin/articles", icon: NewspaperIcon },
             { name: "Offres d'emploi", href: "/admin/offres-emploi", icon: BriefcaseIcon },
-            { name: "Rapports", href: "/admin/rapports", icon: FileTextIcon },
-            { name: "Réalisations", href: "/admin/realisations", icon: TrophyIcon },
+            { name: "Rapports", href: "/admin/reports", icon: FileTextIcon },
+            { name: "Réalisations", href: "/admin/achievements", icon: TrophyIcon },
         ],
     },
     {

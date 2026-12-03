@@ -55,7 +55,6 @@ const modulesToBuild = [
     { name: "Partenaires", icon: HandshakeIcon },
     { name: "Secteurs", icon: GlobeIcon },
     { name: "Messages", icon: EnvelopeIcon },
-    { name: "Médias", icon: FolderOpenIcon },
     { name: "Catégories", icon: TagIcon },
     { name: "Utilisateurs", icon: UsersIcon },
     { name: "Paramètres", icon: GearIcon },

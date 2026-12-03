@@ -87,7 +87,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
                 aria-live="polite"
                 aria-atomic="true"
-                className="pointer-events-none fixed bottom-4 right-4 z-[100] flex w-full max-w-sm flex-col gap-2"
+                className="pointer-events-none fixed top-4 right-4 z-[100] flex w-full max-w-sm flex-col gap-2"
             >
                 {toasts.map((t) => {
                     const Icon = ICONS[t.type];
@@ -122,16 +122,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 })}
             </div>
 
-            {/* Animation CSS */}
             <style jsx global>{`
                 @keyframes slideIn {
                     from {
                         opacity: 0;
-                        transform: translateX(100%);
+                        transform: translateY(-20px);
                     }
                     to {
                         opacity: 1;
-                        transform: translateX(0);
+                        transform: translateY(0);
                     }
                 }
             `}</style>

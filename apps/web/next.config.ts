@@ -9,6 +9,19 @@ const nextConfig: NextConfig = {
     experimental: {
         globalNotFound: true,
     },
+     // ✅ Autoriser les images UploadThing
+    images: {
+        remotePatterns: [
+            {
+                protocol: "https",
+                hostname: "utfs.io",
+            },
+            {
+                protocol: "https",
+                hostname: "uploadthing.com",
+            },
+        ],
+    },
 };
 
 export default withNextIntl(nextConfig);

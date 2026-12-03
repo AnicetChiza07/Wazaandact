@@ -2,7 +2,6 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useToast } from "@/components/admin/ToastProvider";
 import {
     PlusIcon,
     PencilSimpleIcon,
@@ -23,6 +22,7 @@ import {
     deleteCategory,
     countRelatedItems,
 } from "@/app/(admin-panel)/admin/categories/actions";
+import { useToast } from "@/components/admin/ToastProvider";
 
 type CategoryRow = {
     id: string;
@@ -226,6 +226,7 @@ export function CategoriesClient({ initialType, initialCategories }: Props) {
                     type={type}
                     category={editingCategory}
                     onClose={closeForm}
+                    onToast={toast}
                 />
             )}
 
@@ -236,7 +237,20 @@ export function CategoriesClient({ initialType, initialCategories }: Props) {
                     relatedCount={relatedCount}
                     isCounting={isCounting}
                     onConfirm={async () => {
-                        await deleteCategory(type, deleteTarget.id);
+                        const result = await deleteCategory(type, deleteTarget.id);
+                        if (result.success) {
+                            toast({
+                                type: "success",
+                                title: "Catégorie supprimée",
+                                description: result.message,
+                            });
+                        } else {
+                            toast({
+                                type: "error",
+                                title: "Erreur",
+                                description: result.error,
+                            });
+                        }
                         closeDeleteModal();
                     }}
                     onCancel={closeDeleteModal}
@@ -250,10 +264,12 @@ function CategoryFormModal({
     type,
     category,
     onClose,
+    onToast,
 }: {
     type: CategoryType;
     category: CategoryRow | null;
     onClose: () => void;
+    onToast: (params: { type: "success" | "error" | "info"; title: string; description?: string }) => void;
 }) {
     const [nameFr, setNameFr] = useState(category?.nameFr ?? "");
     const [nameEn, setNameEn] = useState(category?.nameEn ?? "");
@@ -275,8 +291,15 @@ function CategoryFormModal({
 
         if (!result.success) {
             setError(result.error ?? "Une erreur est survenue.");
+            onToast({ type: "error", title: "Erreur", description: result.error });
             return;
         }
+
+        onToast({
+            type: "success",
+            title: category ? "Catégorie modifiée" : "Catégorie créée",
+            description: result.message,
+        });
 
         onClose();
     };
@@ -333,7 +356,7 @@ function CategoryFormModal({
 
                     <div className="space-y-1.5">
                         <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                            {`Ordre d'affichage`}
+                            Ordre d&apos;affichage
                         </label>
                         <input
                             type="number"
@@ -432,7 +455,7 @@ function DeleteModal({
                                 . <strong>Tous seront supprimés définitivement.</strong>
                             </p>
                         ) : (
-                            <p>{`Aucun élément n'est lié à cette catégorie.`}</p>
+                            <p>Aucun élément n&apos;est lié à cette catégorie.</p>
                         )}
                     </div>
                 </div>

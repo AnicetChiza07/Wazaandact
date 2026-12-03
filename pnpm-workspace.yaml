@@ -9,4 +9,4 @@ allowBuilds:
   prisma: true
   esbuild: true
   sharp: true
-  unrs-resolver: true
+  unrs-resolver: true  msgpackr-extract: set this to true or false
