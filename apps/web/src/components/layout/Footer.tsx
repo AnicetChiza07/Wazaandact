@@ -11,6 +11,7 @@ import {
     EnvelopeSimpleIcon,
     FacebookLogoIcon,
     FileTextIcon,
+    HandshakeIcon,
     HouseIcon,
     ImagesIcon,
     InfoIcon,
@@ -60,6 +61,11 @@ export default function Footer() {
             href: `/${locale}/contact`,
             label: t("links.contact"),
             icon: EnvelopeSimpleIcon,
+        },
+        {
+            href: `/${locale}/partners`,
+            label: t("links.partners"),
+            icon: HandshakeIcon,
         },
     ];
 
@@ -112,15 +118,6 @@ export default function Footer() {
 
     return (
         <footer className="relative overflow-hidden bg-ink text-white">
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-32 -top-40 h-[380px] w-[380px] rounded-full border border-dashed border-white/10"
-            />
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-20 -top-28 h-[260px] w-[260px] rounded-full border border-white/10"
-            />
-
             <div className="container relative">
                 <div className="grid gap-10 py-14 min-[481px]:py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:gap-12">
                     <div>
@@ -143,34 +140,35 @@ export default function Footer() {
                         </p>
 
                         <div className="mt-6 flex items-center gap-2">
-                            {socialLinks.map(({ key, icon: IconComponent, href }) =>
-                                href ? (
-                                    <a
-                                        key={key}
-                                        href={href}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        aria-label={t(`social.${key}`)}
-                                        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-primary hover:bg-primary hover:text-ink"
-                                    >
-                                        <IconComponent
-                                            size={20}
-                                            weight="regular"
-                                        />
-                                    </a>
-                                ) : (
-                                    <span
-                                        key={key}
-                                        aria-label={t(`social.${key}`)}
-                                        title={t(`social.${key}`)}
-                                        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white/80"
-                                    >
-                                        <IconComponent
-                                            size={20}
-                                            weight="regular"
-                                        />
-                                    </span>
-                                ),
+                            {socialLinks.map(
+                                ({ key, icon: IconComponent, href }) =>
+                                    href ? (
+                                        <a
+                                            key={key}
+                                            href={href}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            aria-label={t(`social.${key}`)}
+                                            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-primary hover:bg-primary hover:text-ink"
+                                        >
+                                            <IconComponent
+                                                size={20}
+                                                weight="regular"
+                                            />
+                                        </a>
+                                    ) : (
+                                        <span
+                                            key={key}
+                                            aria-label={t(`social.${key}`)}
+                                            title={t(`social.${key}`)}
+                                            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white/80"
+                                        >
+                                            <IconComponent
+                                                size={20}
+                                                weight="regular"
+                                            />
+                                        </span>
+                                    ),
                             )}
                         </div>
                     </div>
@@ -180,7 +178,10 @@ export default function Footer() {
                             {t("navigationTitle")}
                         </h2>
 
-                        <nav aria-label={t("navigationLabel")} className="mt-5">
+                        <nav
+                            aria-label={t("navigationLabel")}
+                            className="mt-5"
+                        >
                             <ul className="flex flex-col gap-3">
                                 {renderLinks(navigationLinks)}
                             </ul>
@@ -192,7 +193,10 @@ export default function Footer() {
                             {t("resourcesTitle")}
                         </h2>
 
-                        <nav aria-label={t("resourcesLabel")} className="mt-5">
+                        <nav
+                            aria-label={t("resourcesLabel")}
+                            className="mt-5"
+                        >
                             <ul className="flex flex-col gap-3">
                                 {renderLinks(resourceLinks)}
                             </ul>

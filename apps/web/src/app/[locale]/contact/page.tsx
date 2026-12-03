@@ -16,7 +16,7 @@ export default async function ContactPage({
     return (
         <>
             <PageHero
-                image="/images/post-2.jpg"
+                image="/images/image-4.jpg"
                 imageAlt=""
                 currentPage={t("hero.breadcrumb")}
                 title={t("hero.title")}

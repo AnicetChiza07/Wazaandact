@@ -232,7 +232,8 @@
             "jobs": "Offres d’emploi",
             "reports": "Rapports",
             "gallery": "Galerie",
-            "contact": "Contact"
+            "contact": "Contact",
+            "partners": "Partenaires"
         },
         "social": {
             "facebook": "Facebook",
@@ -470,5 +471,81 @@
         "downloadPdf": "Télécharger le PDF",
         "previewTitle": "Aperçu du document",
         "openInNewTab": "Ouvrir dans un nouvel onglet"
+    },
+    "paginationLabel": "Pagination des offres",
+    "previousPage": "Page précédente",
+    "nextPage": "Page suivante",
+    "goToPage": "Aller à la page {page}",
+    "readMore": "Lire en détail",
+    "JobsPage": {
+        "hero": {
+            "breadcrumb": "Offres d’emploi",
+            "title": "Rejoignez",
+            "accent": "Waza and Act",
+            "description": "Découvrez les opportunités de contribuer à nos actions auprès des communautés."
+        },
+        "allCategories": "Toutes les offres",
+        "categories": {
+            "education": "Éducation",
+            "protection": "Protection",
+            "health": "Santé",
+            "climate_gender": "Climat & genre",
+            "operations": "Opérations"
+        },
+        "deadline": "Date limite",
+        "closed": "Offre clôturée",
+        "emptyTitle": "Aucune offre dans cette catégorie",
+        "emptyDescription": "Il n’y a pas d’offre disponible dans cette catégorie pour le moment.",
+        "showAll": "Voir toutes les offres",
+        "paginationLabel": "Pagination des offres",
+        "previousPage": "Page précédente",
+        "nextPage": "Page suivante",
+        "goToPage": "Aller à la page {page}",
+        "readMore": "Lire en détail"
+    },
+    "JobDetail": {
+        "allJobs": "Toutes les offres",
+        "closedNotice": "Cette offre est clôturée.",
+        "closed": "Offre clôturée",
+        "publishedAt": "Date de publication",
+        "deadline": "Date limite",
+        "location": "Lieu",
+        "contractType": "Type de contrat",
+        "downloadOffer": "Télécharger l’offre",
+        "pdfUnavailable": "PDF bientôt disponible",
+        "applicationInstructions": "Les instructions pour postuler figurent dans le document.",
+        "relatedJobs": "Autres offres de cette catégorie"
+    },
+    "PartnersPage": {
+    "hero": {
+            "breadcrumb": "Partenaires",
+            "title": "Nos partenaires",
+            "accent": "à nos côtés",
+            "description": "Découvrez les organisations qui collaborent avec Waza and Act."
+        }
+    },
+    "GalleryPage": {
+        "hero": {
+            "breadcrumb": "Galerie",
+            "title": "Nos actions",
+            "accent": "en images",
+            "description": "Découvrez les activités et les moments partagés avec les communautés."
+        },
+        "categoriesLabel": "Filtrer les images par catégorie",
+        "all": "Toutes",
+        "categories": {
+            "education": "Éducation",
+            "protection": "Protection",
+            "health": "Santé",
+            "climateGender": "Climat & genre",
+            "conflictResolution": "Résolution des conflits"
+        },
+        "imageAlt": "Photo de la galerie {number}",
+        "openImage": "Ouvrir la photo {number}",
+        "viewerLabel": "Visionneuse de la galerie",
+        "close": "Fermer la photo",
+        "previous": "Photo précédente",
+        "next": "Photo suivante",
+        "empty": "Aucune image dans cette catégorie pour le moment."
     }
 }

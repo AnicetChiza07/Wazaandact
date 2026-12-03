@@ -5,7 +5,15 @@ import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 
 const partners = [1, 2, 3, 4, 5];
 
-export default function Partners({ locale }: { locale: string }) {
+type PartnersProps = {
+    locale: string;
+    showViewAll?: boolean;
+};
+
+export default function Partners({
+    locale,
+    showViewAll = true,
+}: PartnersProps) {
     const t = useTranslations("Partners");
 
     return (
@@ -46,17 +54,19 @@ export default function Partners({ locale }: { locale: string }) {
                     ))}
                 </div>
 
-                <div className="mt-10 flex justify-center">
-                    <Link
-                        href={`/${locale}/partners`}
-                        className="group inline-flex w-fit items-center gap-3 rounded-full bg-primary py-[10px] pl-6 pr-[10px] text-[15px] font-semibold text-ink transition-all duration-300 hover:-translate-y-[2px] hover:brightness-110"
-                    >
-                        {t("viewAll")}
-                        <span className="flex h-[32px] w-[32px] items-center justify-center rounded-full bg-ink text-white transition-transform duration-300 group-hover:translate-x-[2px]">
-                            <ArrowRightIcon size={16} weight="bold" />
-                        </span>
-                    </Link>
-                </div>
+                {showViewAll && (
+                    <div className="mt-10 flex justify-center">
+                        <Link
+                            href={`/${locale}/partners`}
+                            className="group inline-flex w-fit items-center gap-3 rounded-full bg-primary py-[10px] pl-6 pr-[10px] text-[15px] font-semibold text-ink transition-all duration-300 hover:-translate-y-[2px] hover:brightness-110"
+                        >
+                            {t("viewAll")}
+                            <span className="flex h-[32px] w-[32px] items-center justify-center rounded-full bg-ink text-white transition-transform duration-300 group-hover:translate-x-[2px]">
+                                <ArrowRightIcon size={16} weight="bold" />
+                            </span>
+                        </Link>
+                    </div>
+                )}
             </div>
         </section>
     );

@@ -1,4 +1,3 @@
-
 {
     "Home": {
         "title": "Welcome",
@@ -51,8 +50,26 @@
     "Marquee": {
         "eyebrow": "Areas of action",
         "title": "Solutions for the causes that matter",
-        "rowOne": ["Education", "Health", "Clean water", "Child protection", "Food security", "Nutrition", "Emergency shelter", "Sanitation"],
-        "rowTwo": ["Human rights", "Humanitarian aid", "Solidarity", "Women's empowerment", "Vocational training", "Inclusion", "Resilience", "Sustainable development"]
+        "rowOne": [
+            "Education",
+            "Health",
+            "Clean water",
+            "Child protection",
+            "Food security",
+            "Nutrition",
+            "Emergency shelter",
+            "Sanitation"
+        ],
+        "rowTwo": [
+            "Human rights",
+            "Humanitarian aid",
+            "Solidarity",
+            "Women's empowerment",
+            "Vocational training",
+            "Inclusion",
+            "Resilience",
+            "Sustainable development"
+        ]
     },
     "AboutIntro": {
         "badge": "Who we are",
@@ -90,7 +107,7 @@
             "title": "Our values",
             "description": "Our values are independence, impartiality, dignity, education and autonomy: they guide every action we take, with no religious or political affiliation."
         }
-    }, 
+    },
     "Achievements": {
         "badge": "Our achievements",
         "title": "Concrete actions,",
@@ -233,7 +250,8 @@
             "jobs": "Job opportunities",
             "reports": "Reports",
             "gallery": "Gallery",
-            "contact": "Contact"
+            "contact": "Contact",
+            "partners": "Partners"
         },
         "social": {
             "facebook": "Facebook",
@@ -242,7 +260,6 @@
             "linkedin": "LinkedIn"
         }
     },
-
     "About": {
         "PageHero": {
             "home": "Home",
@@ -260,7 +277,11 @@
             "accent": "education",
             "paragraph1": "Waza and Act grew from the wish of Mr Sebijumba Augustin, a committed teacher and respected adviser, to address the educational needs of the Congolese people.",
             "paragraph2": "We support vulnerable young people and adults facing life's hardships, convinced that everyone can build their future with dignity and autonomy.",
-            "facts": ["Goma, DRC", "Independent and impartial", "No political or religious affiliation"],
+            "facts": [
+                "Goma, DRC",
+                "Independent and impartial",
+                "No political or religious affiliation"
+            ],
             "quote": "Education opens the way to dignity and autonomy.",
             "quoteAuthor": "Sebijumba Augustin",
             "quoteRole": "Founder",
@@ -437,12 +458,7 @@
         "writtenBy": "Published by",
         "relatedBadge": "You may also like",
         "relatedTitle": "More news",
-        "allNews": "All news"
-    },
-    "ArticlePage": {
-        "breadcrumb": "News",
-        "backToNews": "Back to news",
-        "readTime": "{minutes} min read",
+        "allNews": "All news",
         "shareArticle": "Share this article",
         "copyLink": "Copy link",
         "copied": "Link copied"
@@ -462,12 +478,87 @@
             "institutional": "Institutional documents"
         },
         "readMore": "Read in detail",
-        "empty": "No documents match your search."
+        "empty": "No documents match your search.",
+        "backToReports": "Back to reports",
+        "documentDetails": "Document",
+        "aboutDocument": "About this document",
+        "downloadPdf": "Download the PDF",
+        "previewTitle": "Document preview",
+        "openInNewTab": "Open in a new tab"
     },
-    "backToReports": "Back to reports",
-    "documentDetails": "Document",
-    "aboutDocument": "About this document",
-    "downloadPdf": "Download the PDF",
-    "previewTitle": "Document preview",
-    "openInNewTab": "Open in a new tab"
+    "paginationLabel": "Job listings pagination",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "goToPage": "Go to page {page}",
+    "JobsPage": {
+        "hero": {
+            "breadcrumb": "Jobs",
+            "title": "Join",
+            "accent": "Waza and Act",
+            "description": "Explore opportunities to contribute to our work with communities."
+        },
+        "allCategories": "All jobs",
+        "categories": {
+            "education": "Education",
+            "protection": "Protection",
+            "health": "Health",
+            "climate_gender": "Climate & gender",
+            "operations": "Operations"
+        },
+        "deadline": "Deadline",
+        "closed": "Position closed",
+        "emptyTitle": "No jobs in this category",
+        "emptyDescription": "There are no available jobs in this category at the moment.",
+        "showAll": "View all jobs",
+        "paginationLabel": "Job listings pagination",
+        "previousPage": "Previous page",
+        "nextPage": "Next page",
+        "goToPage": "Go to page {page}",
+        "readMore": "Read details"
+    },
+    "JobDetail": {
+        "allJobs": "All jobs",
+        "closedNotice": "This position is closed.",
+        "closed": "Position closed",
+        "publishedAt": "Publication date",
+        "deadline": "Deadline",
+        "location": "Location",
+        "contractType": "Contract type",
+        "downloadOffer": "Download the offer",
+        "pdfUnavailable": "PDF coming soon",
+        "applicationInstructions": "Application instructions are included in the document.",
+        "relatedJobs": "Other jobs in this category"
+    },
+    "PartnersPage": {
+        "hero": {
+            "breadcrumb": "Partners",
+            "title": "Our partners",
+            "accent": "working with us",
+            "description": "Meet the organisations working alongside Waza and Act."
+        }
+    },
+    "GalleryPage": {
+        "hero": {
+            "breadcrumb": "Gallery",
+            "title": "Our work",
+            "accent": "in pictures",
+            "description": "Explore activities and moments shared with the communities."
+        },
+        "categoriesLabel": "Filter images by category",
+        "all": "All",
+        "categories": {
+            "education": "Education",
+            "protection": "Protection",
+            "health": "Health",
+            "climateGender": "Climate & gender",
+            "conflictResolution": "Conflict resolution"
+        },
+        "imageAlt": "Gallery photo {number}",
+        "openImage": "Open photo {number}",
+        "viewerLabel": "Gallery viewer",
+        "close": "Close photo",
+        "previous": "Previous photo",
+        "next": "Next photo",
+        "empty": "There are no images in this category yet."
+    }
 }

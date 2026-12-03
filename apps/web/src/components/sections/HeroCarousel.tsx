@@ -6,9 +6,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 
-const AUTOPLAY_MS = 6000;
+const AUTOPLAY_MS = 15000;
 
-// Page à créer : /[locale]/don
 const DONATE_HREF = "/don";
 
 const slides = [
@@ -21,34 +20,40 @@ export default function HeroCarousel({ locale }: { locale: string }) {
     const t = useTranslations("Hero");
     const [active, setActive] = useState(0);
     const [reducedMotion, setReducedMotion] = useState(false);
-    const [isHovered, setIsHovered] = useState(false);
     const [isHidden, setIsHidden] = useState(false);
     const pointerStartX = useRef<number | null>(null);
 
-    const paused = reducedMotion || isHovered || isHidden;
+    const paused = reducedMotion || isHidden;
     const donateLabel = t.has("donate") ? t("donate") : "Faire un don";
 
-    const goTo = (index: number) =>
+    const goTo = (index: number) => {
         setActive((index + slides.length) % slides.length);
+    };
 
     useEffect(() => {
         if (paused) {
             return;
         }
 
-        const timer = setTimeout(() => {
+        const timer = window.setTimeout(() => {
             setActive((current) => (current + 1) % slides.length);
         }, AUTOPLAY_MS);
 
-        return () => clearTimeout(timer);
+        return () => window.clearTimeout(timer);
     }, [active, paused]);
 
     useEffect(() => {
-        const handleVisibility = () => setIsHidden(document.hidden);
+        const handleVisibility = () => {
+            setIsHidden(document.hidden);
+        };
+
         const motionQuery = window.matchMedia(
             "(prefers-reduced-motion: reduce)",
         );
-        const handleMotion = () => setReducedMotion(motionQuery.matches);
+
+        const handleMotion = () => {
+            setReducedMotion(motionQuery.matches);
+        };
 
         handleMotion();
         document.addEventListener("visibilitychange", handleVisibility);
@@ -95,8 +100,6 @@ export default function HeroCarousel({ locale }: { locale: string }) {
             onKeyDown={handleKeyDown}
             onPointerDown={handlePointerDown}
             onPointerUp={handlePointerUp}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
             className="relative flex h-[100svh] min-h-[640px] touch-pan-y items-center justify-center overflow-hidden bg-ink focus-visible:outline-white"
         >
             {/* Images */}
@@ -121,7 +124,7 @@ export default function HeroCarousel({ locale }: { locale: string }) {
                 </div>
             ))}
 
-            {/* Voile : noir profond + teinte verte de la marque */}
+            {/* Voiles pour garder le texte lisible */}
             <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/70 via-black/45 to-black/85" />
             <div className="pointer-events-none absolute inset-0 bg-primary/25 mix-blend-multiply" />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-primary/30 to-transparent" />
@@ -130,7 +133,7 @@ export default function HeroCarousel({ locale }: { locale: string }) {
             <div className="container relative z-10 flex flex-col items-center pb-28 pt-28 text-center">
                 {slides.map((slide, index) => (
                     <div
-                        key={index}
+                        key={slide.image}
                         aria-hidden={index !== active}
                         className={`flex-col items-center gap-5 transition-opacity duration-700 ${
                             index === active
@@ -141,10 +144,10 @@ export default function HeroCarousel({ locale }: { locale: string }) {
                         {index === active && (
                             <>
                                 <span
-                                    className="animate-fade-up inline-flex items-center gap-2.5 rounded-full border border-neutral-400/50 bg-black/40 px-4 py-2 text-[12px] font-normal tracking-[0.14em] text-white backdrop-blur-md"
+                                    className="animate-fade-up inline-flex items-center gap-2.5 rounded-full border border-white/30 bg-white/15 px-4 py-2 text-[12px] font-medium tracking-[0.14em] text-white backdrop-blur-md"
                                     style={{ animationDelay: "80ms" }}
                                 >
-                                    <span className="h-[7px] w-[7px] animate-pulse rounded-full bg-white" />
+                                    <span className="h-[7px] w-[7px] rounded-full bg-primary" />
                                     {t(`slides.${index}.badge`)}
                                 </span>
 
@@ -175,7 +178,6 @@ export default function HeroCarousel({ locale }: { locale: string }) {
                                     className="animate-fade-up mt-3 flex flex-col items-center gap-3 sm:flex-row"
                                     style={{ animationDelay: "440ms" }}
                                 >
-                                    {/* Bouton Faire un don */}
                                     <Link
                                         href={`/${locale}${DONATE_HREF}`}
                                         className="inline-flex items-center justify-center rounded-full bg-primary px-8 py-[14px] text-[15px] font-semibold text-ink transition-all duration-300 hover:-translate-y-[2px] hover:brightness-110 focus-visible:outline-white"
@@ -183,7 +185,6 @@ export default function HeroCarousel({ locale }: { locale: string }) {
                                         {donateLabel}
                                     </Link>
 
-                                    {/* Bouton secondaire */}
                                     <Link
                                         href={`/${locale}${slide.href}`}
                                         className="group inline-flex items-center gap-3 rounded-full border border-white/40 bg-white/10 px-6 py-[14px] text-[15px] font-semibold text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-[2px] hover:border-primary hover:bg-white/20 focus-visible:outline-white"
@@ -222,7 +223,9 @@ export default function HeroCarousel({ locale }: { locale: string }) {
                                 key={slide.image}
                                 type="button"
                                 onClick={() => goTo(index)}
-                                aria-label={t("goTo", { number: index + 1 })}
+                                aria-label={t("goTo", {
+                                    number: index + 1,
+                                })}
                                 aria-current={isCurrent ? "true" : undefined}
                                 className={`group flex h-[20px] cursor-pointer items-center focus-visible:outline-white ${
                                     isCurrent ? "w-[48px]" : "w-[24px]"
@@ -240,10 +243,11 @@ export default function HeroCarousel({ locale }: { locale: string }) {
                                             key={active}
                                             className="absolute inset-y-0 left-0 rounded-full bg-white"
                                             style={{
-                                                animation: `hero-progress ${AUTOPLAY_MS}ms linear both`,
-                                                animationPlayState: paused
-                                                    ? "paused"
-                                                    : "running",
+                                                animationName: "hero-progress",
+                                                animationDuration: `${AUTOPLAY_MS}ms`,
+                                                animationTimingFunction: "linear",
+                                                animationFillMode: "both",
+                                                animationPlayState: paused ? "paused" : "running",
                                             }}
                                         />
                                     )}

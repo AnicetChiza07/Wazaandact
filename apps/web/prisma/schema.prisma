@@ -1,0 +1,595 @@
+// All Prisma blocks use four spaces for indentation.
+
+generator client {
+    provider = "prisma-client"
+    output   = "../src/generated/prisma"
+}
+   
+datasource db {
+    provider = "postgresql"
+}
+
+enum ContentLocale {
+    fr
+    en
+}
+
+enum ContentStatus {
+    DRAFT
+    PUBLISHED
+}
+
+enum JobStatus {
+    DRAFT
+    PUBLISHED
+    CLOSED
+}
+
+enum MessageStatus {
+    NEW
+    READ
+    IN_PROGRESS
+    RESOLVED
+    ARCHIVED
+}
+
+enum MediaKind {
+    IMAGE
+    PDF
+    DOCUMENT
+}
+
+enum MediaProvider {
+    UPLOADTHING
+}
+
+model User {
+    id            String    @id
+    name          String
+    email         String    @unique
+    emailVerified Boolean   @default(false)
+    image         String?
+    role          String    @default("editor")
+    banned        Boolean   @default(false)
+    banReason     String?
+    banExpires    DateTime?
+    createdAt     DateTime  @default(now())
+    updatedAt     DateTime  @updatedAt
+
+    sessions      Session[]
+    accounts      Account[]
+    uploadedMedia MediaAsset[] @relation("MediaUploader")
+    auditLogs     AuditLog[]
+
+    @@index([role])
+    @@map("user")
+}
+
+model Session {
+    id             String   @id
+    expiresAt      DateTime
+    token          String   @unique
+    createdAt      DateTime @default(now())
+    updatedAt      DateTime @updatedAt
+    ipAddress      String?
+    userAgent      String?
+    userId         String
+    impersonatedBy String?
+    user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
+    @@index([expiresAt])
+    @@map("session")
+}
+
+model Account {
+    id                    String    @id
+    accountId             String
+    providerId            String
+    userId                String
+    accessToken           String?
+    refreshToken          String?
+    idToken               String?
+    accessTokenExpiresAt  DateTime?
+    refreshTokenExpiresAt DateTime?
+    scope                 String?
+    password              String?
+    createdAt             DateTime  @default(now())
+    updatedAt             DateTime  @updatedAt
+    user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
+    @@map("account")
+}
+
+model Verification {
+    id         String   @id
+    identifier String
+    value      String
+    expiresAt  DateTime
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
+
+    @@index([identifier])
+    @@index([expiresAt])
+    @@map("verification")
+}
+
+model RateLimit {
+    id          String @id
+    key         String @unique
+    count       Int
+    lastRequest BigInt
+
+    @@map("rate_limit")
+}
+
+model MediaAsset {
+    id           String        @id @default(cuid())
+    provider     MediaProvider @default(UPLOADTHING)
+    kind         MediaKind
+    fileName     String
+    fileKey      String        @unique
+    url          String
+    mimeType     String
+    sizeBytes    Int
+    width        Int?
+    height       Int?
+    uploadedById String?
+    createdAt    DateTime      @default(now())
+    uploadedBy   User?         @relation("MediaUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+    articleCovers Article[]     @relation("ArticleCover")
+    jobPdfs       Job[]         @relation("JobPdf")
+    reportPdfs    Report[]      @relation("ReportPdf")
+    partnerLogos  Partner[]     @relation("PartnerLogo")
+    achievementImages Achievement[] @relation("AchievementImage")
+    testimonialPortraits Testimonial[] @relation("TestimonialPortrait")
+    galleryItems  GalleryItem[]
+
+    @@index([kind, createdAt])
+    @@index([uploadedById])
+    @@map("media_asset")
+}
+
+model ArticleCategory {
+    id          String                      @id @default(cuid())
+    sortOrder   Int                         @default(0)
+    createdAt   DateTime                    @default(now())
+    updatedAt   DateTime                    @updatedAt
+    translations ArticleCategoryTranslation[]
+    articles    Article[]
+
+    @@index([sortOrder])
+    @@map("article_category")
+}
+
+model ArticleCategoryTranslation {
+    id         String          @id @default(cuid())
+    categoryId String
+    locale     ContentLocale
+    name       String
+    slug       String
+    category   ArticleCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+    @@unique([categoryId, locale])
+    @@unique([locale, slug])
+    @@map("article_category_translation")
+}
+
+model Article {
+    id           String        @id @default(cuid())
+    categoryId   String?
+    coverMediaId String?
+    status       ContentStatus @default(DRAFT)
+    featured     Boolean       @default(false)
+    readMinutes  Int?
+    publishedAt  DateTime?
+    createdAt    DateTime      @default(now())
+    updatedAt    DateTime      @updatedAt
+    category     ArticleCategory? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+    cover        MediaAsset?   @relation("ArticleCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+    translations ArticleTranslation[]
+
+    @@index([status, publishedAt])
+    @@index([categoryId, status])
+    @@index([featured, status])
+    @@map("article")
+}
+
+model ArticleTranslation {
+    id          String        @id @default(cuid())
+    articleId   String
+    locale      ContentLocale
+    title       String
+    slug        String
+    excerpt     String?       @db.Text
+    contentJson Json?
+    seoTitle    String?
+    seoDescription String?    @db.Text
+    article     Article       @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+    @@unique([articleId, locale])
+    @@unique([locale, slug])
+    @@map("article_translation")
+}
+
+model JobCategory {
+    id           String                   @id @default(cuid())
+    sortOrder    Int                      @default(0)
+    createdAt    DateTime                 @default(now())
+    updatedAt    DateTime                 @updatedAt
+    translations JobCategoryTranslation[]
+    jobs         Job[]
+
+    @@index([sortOrder])
+    @@map("job_category")
+}
+
+model JobCategoryTranslation {
+    id         String      @id @default(cuid())
+    categoryId String
+    locale     ContentLocale
+    name       String
+    slug       String
+    category   JobCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+    @@unique([categoryId, locale])
+    @@unique([locale, slug])
+    @@map("job_category_translation")
+}
+
+model Job {
+    id           String    @id @default(cuid())
+    categoryId   String?
+    pdfMediaId   String?
+    status       JobStatus @default(DRAFT)
+    publishedAt  DateTime?
+    deadline     DateTime?
+    closedAt     DateTime?
+    sortOrder    Int       @default(0)
+    createdAt    DateTime  @default(now())
+    updatedAt    DateTime  @updatedAt
+    category     JobCategory? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+    pdf          MediaAsset? @relation("JobPdf", fields: [pdfMediaId], references: [id], onDelete: SetNull)
+    translations JobTranslation[]
+
+    @@index([status, publishedAt])
+    @@index([categoryId, status])
+    @@index([deadline])
+    @@map("job")
+}
+
+model JobTranslation {
+    id          String        @id @default(cuid())
+    jobId       String
+    locale      ContentLocale
+    title       String
+    slug        String
+    summary     String?       @db.Text
+    location    String?
+    contractType String?
+    contentJson Json?
+    job         Job           @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+    @@unique([jobId, locale])
+    @@unique([locale, slug])
+    @@map("job_translation")
+}
+
+model ReportCategory {
+    id           String                      @id @default(cuid())
+    sortOrder    Int                         @default(0)
+    createdAt    DateTime                    @default(now())
+    updatedAt    DateTime                    @updatedAt
+    translations ReportCategoryTranslation[]
+    reports      Report[]
+
+    @@index([sortOrder])
+    @@map("report_category")
+}
+
+model ReportCategoryTranslation {
+    id         String         @id @default(cuid())
+    categoryId String
+    locale     ContentLocale
+    name       String
+    slug       String
+    category   ReportCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+    @@unique([categoryId, locale])
+    @@unique([locale, slug])
+    @@map("report_category_translation")
+}
+
+model Report {
+    id           String        @id @default(cuid())
+    categoryId   String?
+    pdfMediaId   String?
+    status       ContentStatus @default(DRAFT)
+    publishedAt  DateTime?
+    sortOrder    Int           @default(0)
+    createdAt    DateTime      @default(now())
+    updatedAt    DateTime      @updatedAt
+    category     ReportCategory? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+    pdf          MediaAsset?   @relation("ReportPdf", fields: [pdfMediaId], references: [id], onDelete: SetNull)
+    translations ReportTranslation[]
+
+    @@index([status, publishedAt])
+    @@index([categoryId, status])
+    @@map("report")
+}
+
+model ReportTranslation {
+    id          String        @id @default(cuid())
+    reportId    String
+    locale      ContentLocale
+    title       String
+    slug        String
+    summary     String?       @db.Text
+    contentJson Json?
+    report      Report        @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+    @@unique([reportId, locale])
+    @@unique([locale, slug])
+    @@map("report_translation")
+}
+
+model PartnerCategory {
+    id           String                       @id @default(cuid())
+    sortOrder    Int                          @default(0)
+    createdAt    DateTime                     @default(now())
+    updatedAt    DateTime                     @updatedAt
+    translations PartnerCategoryTranslation[]
+    partners     Partner[]
+
+    @@index([sortOrder])
+    @@map("partner_category")
+}
+
+model PartnerCategoryTranslation {
+    id         String         @id @default(cuid())
+    categoryId String
+    locale     ContentLocale
+    name       String
+    slug       String
+    category   PartnerCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+    @@unique([categoryId, locale])
+    @@unique([locale, slug])
+    @@map("partner_category_translation")
+}
+
+model Partner {
+    id           String        @id @default(cuid())
+    categoryId   String?
+    logoMediaId  String?
+    websiteUrl   String?
+    status       ContentStatus @default(DRAFT)
+    sortOrder    Int           @default(0)
+    publishedAt  DateTime?
+    createdAt    DateTime      @default(now())
+    updatedAt    DateTime      @updatedAt
+    category     PartnerCategory? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+    logo         MediaAsset?   @relation("PartnerLogo", fields: [logoMediaId], references: [id], onDelete: SetNull)
+    translations PartnerTranslation[]
+
+    @@index([status, sortOrder])
+    @@index([categoryId, status])
+    @@map("partner")
+}
+
+model PartnerTranslation {
+    id          String        @id @default(cuid())
+    partnerId   String
+    locale      ContentLocale
+    name        String
+    slug        String
+    description String?       @db.Text
+    partner     Partner       @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+    @@unique([partnerId, locale])
+    @@unique([locale, slug])
+    @@map("partner_translation")
+}
+
+model AchievementCategory {
+    id           String                           @id @default(cuid())
+    sortOrder    Int                              @default(0)
+    createdAt    DateTime                         @default(now())
+    updatedAt    DateTime                         @updatedAt
+    translations AchievementCategoryTranslation[]
+    achievements Achievement[]
+
+    @@index([sortOrder])
+    @@map("achievement_category")
+}
+
+model AchievementCategoryTranslation {
+    id         String             @id @default(cuid())
+    categoryId String
+    locale     ContentLocale
+    name       String
+    slug       String
+    category   AchievementCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+    @@unique([categoryId, locale])
+    @@unique([locale, slug])
+    @@map("achievement_category_translation")
+}
+
+model Achievement {
+    id           String        @id @default(cuid())
+    categoryId   String?
+    imageMediaId String?
+    status       ContentStatus @default(DRAFT)
+    sortOrder    Int           @default(0)
+    publishedAt  DateTime?
+    createdAt    DateTime      @default(now())
+    updatedAt    DateTime      @updatedAt
+    category     AchievementCategory? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+    image        MediaAsset?   @relation("AchievementImage", fields: [imageMediaId], references: [id], onDelete: SetNull)
+    translations AchievementTranslation[]
+
+    @@index([status, sortOrder])
+    @@index([categoryId, status])
+    @@map("achievement")
+}
+
+model AchievementTranslation {
+    id          String        @id @default(cuid())
+    achievementId String
+    locale      ContentLocale
+    title       String
+    location    String?
+    description String?       @db.Text
+    achievement Achievement  @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+    @@unique([achievementId, locale])
+    @@map("achievement_translation")
+}
+
+model TestimonialCategory {
+    id           String                           @id @default(cuid())
+    sortOrder    Int                              @default(0)
+    createdAt    DateTime                         @default(now())
+    updatedAt    DateTime                         @updatedAt
+    translations TestimonialCategoryTranslation[]
+    testimonials Testimonial[]
+
+    @@index([sortOrder])
+    @@map("testimonial_category")
+}
+
+model TestimonialCategoryTranslation {
+    id         String             @id @default(cuid())
+    categoryId String
+    locale     ContentLocale
+    name       String
+    slug       String
+    category   TestimonialCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+    @@unique([categoryId, locale])
+    @@unique([locale, slug])
+    @@map("testimonial_category_translation")
+}
+model Testimonial {
+    id               String        @id @default(cuid())
+    categoryId       String?
+    portraitMediaId  String?
+    status           ContentStatus @default(DRAFT)
+    sortOrder        Int           @default(0)
+    publishedAt      DateTime?
+    createdAt        DateTime      @default(now())
+    updatedAt        DateTime      @updatedAt
+    portrait         MediaAsset?   @relation("TestimonialPortrait", fields: [portraitMediaId], references: [id], onDelete: SetNull)
+    category         TestimonialCategory? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+    translations     TestimonialTranslation[]
+
+    @@index([status, sortOrder])
+    @@index([categoryId, status])
+    @@map("testimonial")
+}
+
+model TestimonialTranslation {
+    id            String      @id @default(cuid())
+    testimonialId String
+    locale        ContentLocale
+    quote         String      @db.Text
+    name          String
+    role          String?
+    testimonial   Testimonial @relation(fields: [testimonialId], references: [id], onDelete: Cascade)
+
+    @@unique([testimonialId, locale])
+    @@map("testimonial_translation")
+}
+
+model GalleryCategory {
+    id           String                      @id @default(cuid())
+    sortOrder    Int                         @default(0)
+    createdAt    DateTime                    @default(now())
+    updatedAt    DateTime                    @updatedAt
+    translations GalleryCategoryTranslation[]
+    items        GalleryItem[]
+
+    @@index([sortOrder])
+    @@map("gallery_category")
+}
+
+model GalleryCategoryTranslation {
+    id         String         @id @default(cuid())
+    categoryId String
+    locale     ContentLocale
+    name       String
+    slug       String
+    category   GalleryCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+    @@unique([categoryId, locale])
+    @@unique([locale, slug])
+    @@map("gallery_category_translation")
+}
+
+model GalleryItem {
+    id           String        @id @default(cuid())
+    categoryId   String?
+    mediaAssetId String
+    status       ContentStatus @default(DRAFT)
+    sortOrder    Int           @default(0)
+    publishedAt  DateTime?
+    createdAt    DateTime      @default(now())
+    updatedAt    DateTime      @updatedAt
+    category     GalleryCategory? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+    mediaAsset   MediaAsset    @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+    translations GalleryItemTranslation[]
+
+    @@index([status, sortOrder])
+    @@index([categoryId, status])
+    @@index([mediaAssetId])
+    @@map("gallery_item")
+}
+
+model GalleryItemTranslation {
+    id          String      @id @default(cuid())
+    galleryItemId String
+    locale      ContentLocale
+    title       String?
+    altText     String?
+    description String?     @db.Text
+    galleryItem GalleryItem @relation(fields: [galleryItemId], references: [id], onDelete: Cascade)
+
+    @@unique([galleryItemId, locale])
+    @@map("gallery_item_translation")
+}
+
+model ContactMessage {
+    id        String        @id @default(cuid())
+    fullName  String
+    email     String
+    subject   String
+    message   String        @db.Text
+    status    MessageStatus @default(NEW)
+    readAt    DateTime?
+    resolvedAt DateTime?
+    createdAt DateTime      @default(now())
+    updatedAt DateTime      @updatedAt
+
+    @@index([status, createdAt])
+    @@index([email])
+    @@map("contact_message")
+}
+
+model AuditLog {
+    id         String   @id @default(cuid())
+    actorId    String?
+    action     String
+    entityType String
+    entityId   String?
+    changes    Json?
+    createdAt  DateTime @default(now())
+    actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+    @@index([actorId, createdAt])
+    @@index([entityType, entityId])
+    @@map("audit_log")
+}
+
