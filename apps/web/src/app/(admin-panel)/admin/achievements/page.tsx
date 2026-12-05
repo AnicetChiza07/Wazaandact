@@ -6,25 +6,21 @@ import { AchievementsClient } from "@/components/admin/achievements/Achievements
 
 export const instant = false;
 
-type PageProps = {
-    searchParams: Promise<{ filter?: string }>;
-};
+type PageProps = { searchParams: Promise<{ filter?: string }> };
 
 export default async function AchievementsPage({ searchParams }: PageProps) {
     const session = await getAdminSession(await headers());
     if (!session) redirect("/admin/login");
 
     const { filter } = await searchParams;
-    const [achievements, categories] = await Promise.all([
-        listAchievements(filter),
-        listAchievementCategories(),
-    ]);
+    const [achievements, categories] = await Promise.all([ listAchievements(filter), listAchievementCategories() ]);
 
     return (
         <AchievementsClient
             initialAchievements={achievements}
             initialCategories={categories}
             initialFilter={filter ?? "all"}
+            currentUserId={session.user.id}
         />
     );
 }

@@ -150,6 +150,9 @@ model MediaAsset {
     @@index([kind, createdAt])
     @@index([uploadedById])
     @@map("media_asset")
+
+    siteLogo        SiteSetting[] @relation("SiteLogo")
+    siteFavicon     SiteSetting[] @relation("SiteFavicon")
 }
 
 model ArticleCategory {
@@ -593,3 +596,21 @@ model AuditLog {
     @@map("audit_log")
 }
 
+model SiteSetting {
+    id              String      @id @default(cuid())
+    siteName        String      @default("Waza and Act")
+    siteDescription String?     @db.Text
+    contactEmail    String?
+    contactPhone    String?
+    address         String?     @db.Text
+    socialMedia     Json?
+    logoMediaId     String?
+    faviconMediaId  String?
+    createdAt       DateTime    @default(now())
+    updatedAt       DateTime    @updatedAt
+
+    logo            MediaAsset? @relation("SiteLogo", fields: [logoMediaId], references: [id], onDelete: SetNull)
+    favicon         MediaAsset? @relation("SiteFavicon", fields: [faviconMediaId], references: [id], onDelete: SetNull)
+
+    @@map("site_setting")
+}

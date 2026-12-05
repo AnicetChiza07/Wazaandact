@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { generateSlug, calculateReadMinutes } from "@/lib/article-helpers";
 import { Prisma, type ContentStatus, type ContentLocale } from "@/generated/prisma/client";
+import { createAuditLog } from "@/lib/audit";
 
 type ActionResult = { success: boolean; error?: string; message?: string };
 
@@ -127,7 +128,7 @@ export async function listArticleCategories() {
     });
 }
 
-export async function createArticle(data: ArticleFormData): Promise<ActionResult> {
+export async function createArticle(data: ArticleFormData, actorId?: string | null): Promise<ActionResult> {
     if (!data.translations.length) {
         return { success: false, error: "Au moins une traduction est requise." };
     }
@@ -152,8 +153,10 @@ export async function createArticle(data: ArticleFormData): Promise<ActionResult
 
     const coverMediaId = await getOrCreateMediaAsset(data.coverMedia);
 
+    let createdArticleId: string | null = null;
+
     try {
-        await db.article.create({
+        const article = await db.article.create({
             data: {
                 categoryId: data.categoryId,
                 status: data.status,
@@ -172,6 +175,20 @@ export async function createArticle(data: ArticleFormData): Promise<ActionResult
                 },
             },
         });
+
+        createdArticleId = article.id;
+
+        // ✅ Log d'audit
+        await createAuditLog({
+            actorId,
+            action: "create",
+            entityType: "Article",
+            entityId: article.id,
+            changes: {
+                title: fr.title,
+                status: data.status,
+            },
+        });
     } catch (error: unknown) {
         const err = error as { code?: string };
         if (err?.code === "P2002") {
@@ -184,7 +201,7 @@ export async function createArticle(data: ArticleFormData): Promise<ActionResult
     return { success: true, message: "Article créé avec succès." };
 }
 
-export async function updateArticle(articleId: string, data: ArticleFormData): Promise<ActionResult> {
+export async function updateArticle(articleId: string, data: ArticleFormData, actorId?: string | null): Promise<ActionResult> {
     if (!data.translations.length) {
         return { success: false, error: "Au moins une traduction est requise." };
     }
@@ -207,7 +224,6 @@ export async function updateArticle(articleId: string, data: ArticleFormData): P
         publishedDate = data.publishedAt ? new Date(data.publishedAt) : new Date();
     }
 
-    // ✅ On récupère l'image existante pour la préserver si aucune nouvelle n'est fournie
     const existingArticle = await db.article.findUnique({
         where: { id: articleId },
         select: { cover: { select: { url: true } } },
@@ -244,6 +260,18 @@ export async function updateArticle(articleId: string, data: ArticleFormData): P
                 });
             }
         });
+
+        // ✅ Log d'audit
+        await createAuditLog({
+            actorId,
+            action: "update",
+            entityType: "Article",
+            entityId: articleId,
+            changes: {
+                title: fr.title,
+                status: data.status,
+            },
+        });
     } catch (error: unknown) {
         const err = error as { code?: string };
         if (err?.code === "P2002") {
@@ -256,9 +284,17 @@ export async function updateArticle(articleId: string, data: ArticleFormData): P
     return { success: true, message: "Article modifié avec succès." };
 }
 
-export async function deleteArticle(articleId: string): Promise<ActionResult> {
+export async function deleteArticle(articleId: string, actorId?: string | null): Promise<ActionResult> {
     try {
         await db.article.delete({ where: { id: articleId } });
+
+        // ✅ Log d'audit
+        await createAuditLog({
+            actorId,
+            action: "delete",
+            entityType: "Article",
+            entityId: articleId,
+        });
     } catch {
         return { success: false, error: "Erreur lors de la suppression." };
     }
@@ -267,7 +303,7 @@ export async function deleteArticle(articleId: string): Promise<ActionResult> {
     return { success: true, message: "Article supprimé avec succès." };
 }
 
-export async function toggleArticleStatus(articleId: string, newStatus: ContentStatus): Promise<ActionResult> {
+export async function toggleArticleStatus(articleId: string, newStatus: ContentStatus, actorId?: string | null): Promise<ActionResult> {
     try {
         const existing = await db.article.findUniqueOrThrow({
             where: { id: articleId },
@@ -279,6 +315,17 @@ export async function toggleArticleStatus(articleId: string, newStatus: ContentS
             data: {
                 status: newStatus,
                 publishedAt: newStatus === "PUBLISHED" ? (existing.publishedAt ?? new Date()) : null,
+            },
+        });
+
+        // ✅ Log d'audit
+        await createAuditLog({
+            actorId,
+            action: "update",
+            entityType: "Article",
+            entityId: articleId,
+            changes: {
+                status: newStatus,
             },
         });
     } catch {

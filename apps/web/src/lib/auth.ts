@@ -24,8 +24,8 @@ export const auth = betterAuth({
     database: prismaAdapter(prisma, { provider: "postgresql" }),
     emailAndPassword: {
         enabled: true,
-        disableSignUp: true,
-        minPasswordLength: 12,
+        disableSignUp: false,
+        minPasswordLength: 8,
         maxPasswordLength: 128,
     },
     rateLimit: {

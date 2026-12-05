@@ -61,11 +61,12 @@ type Props = {
     initialReports: ReportRow[];
     initialCategories: CategoryOption[];
     initialFilter: string;
+    currentUserId: string; // ✅ AJOUTÉ
 };
 
 const FALLBACK_STATUS = { label: "Inconnu", color: "text-slate-600", bgColor: "bg-slate-100" };
 
-export function ReportsClient({ initialReports, initialCategories, initialFilter }: Props) {
+export function ReportsClient({ initialReports, initialCategories, initialFilter, currentUserId }: Props) { // ✅ AJOUTÉ currentUserId
     const router = useRouter();
     const searchParams = useSearchParams();
     const [isPending, startTransition] = useTransition();
@@ -115,7 +116,8 @@ export function ReportsClient({ initialReports, initialCategories, initialFilter
 
     const handleToggleStatus = async (reportId: string, currentStatus: ContentStatus) => {
         const newStatus: ContentStatus = currentStatus === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
-        const result = await toggleReportStatus(reportId, newStatus);
+        // ✅ AJOUT DE currentUserId
+        const result = await toggleReportStatus(reportId, newStatus, currentUserId);
         if (result.success) {
             toast({
                 type: "success",
@@ -133,7 +135,8 @@ export function ReportsClient({ initialReports, initialCategories, initialFilter
 
     const handleDelete = async () => {
         if (!deleteTarget) return;
-        const result = await deleteReport(deleteTarget.id);
+        // ✅ AJOUT DE currentUserId
+        const result = await deleteReport(deleteTarget.id, currentUserId);
         if (result.success) {
             toast({
                 type: "success",
@@ -347,6 +350,7 @@ export function ReportsClient({ initialReports, initialCategories, initialFilter
                     categories={initialCategories}
                     onClose={closeForm}
                     onToast={toast}
+                    currentUserId={currentUserId} // ✅ AJOUTÉ
                 />
             )}
 
@@ -374,11 +378,13 @@ function ReportFormModal({
     categories,
     onClose,
     onToast,
+    currentUserId, // ✅ AJOUTÉ
 }: {
     report: ReportRow | null;
     categories: CategoryOption[];
     onClose: () => void;
     onToast: (params: { type: "success" | "error" | "info"; title: string; description?: string }) => void;
+    currentUserId: string; // ✅ AJOUTÉ
 }) {
     const [activeLocale, setActiveLocale] = useState<"fr" | "en">("fr");
     const [categoryId, setCategoryId] = useState<string | null>(report?.categoryId ?? null);
@@ -425,9 +431,10 @@ function ReportFormModal({
             translations,
         };
 
+        // ✅ AJOUT DE currentUserId
         const result = report
-            ? await updateReport(report.id, data)
-            : await createReport(data);
+            ? await updateReport(report.id, data, currentUserId)
+            : await createReport(data, currentUserId);
 
         setIsSubmitting(false);
 

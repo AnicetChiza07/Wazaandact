@@ -61,11 +61,12 @@ type Props = {
     initialArticles: ArticleRow[];
     initialCategories: CategoryOption[];
     initialFilter: string;
+    currentUserId: string; // ✅ AJOUTÉ ICI
 };
 
 const FALLBACK_STATUS = { label: "Inconnu", color: "text-slate-600", bgColor: "bg-slate-100" };
 
-export function ArticlesClient({ initialArticles, initialCategories, initialFilter }: Props) {
+export function ArticlesClient({ initialArticles, initialCategories, initialFilter, currentUserId }: Props) { // ✅ AJOUTÉ ICI
     const router = useRouter();
     const searchParams = useSearchParams();
     const [isPending, startTransition] = useTransition();
@@ -115,7 +116,8 @@ export function ArticlesClient({ initialArticles, initialCategories, initialFilt
 
     const handleToggleStatus = async (articleId: string, currentStatus: ContentStatus) => {
         const newStatus: ContentStatus = currentStatus === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
-        const result = await toggleArticleStatus(articleId, newStatus);
+        // ✅ AJOUT DE currentUserId
+        const result = await toggleArticleStatus(articleId, newStatus, currentUserId);
         if (result.success) {
             toast({
                 type: "success",
@@ -133,7 +135,8 @@ export function ArticlesClient({ initialArticles, initialCategories, initialFilt
 
     const handleDelete = async () => {
         if (!deleteTarget) return;
-        const result = await deleteArticle(deleteTarget.id);
+        // ✅ AJOUT DE currentUserId
+        const result = await deleteArticle(deleteTarget.id, currentUserId);
         if (result.success) {
             toast({
                 type: "success",
@@ -346,6 +349,7 @@ export function ArticlesClient({ initialArticles, initialCategories, initialFilt
                     categories={initialCategories}
                     onClose={closeForm}
                     onToast={toast}
+                    currentUserId={currentUserId} // ✅ PASSÉ AU MODAL
                 />
             )}
 
@@ -374,11 +378,13 @@ function ArticleFormModal({
     categories,
     onClose,
     onToast,
+    currentUserId, // ✅ AJOUTÉ ICI
 }: {
     article: ArticleRow | null;
     categories: CategoryOption[];
     onClose: () => void;
     onToast: (params: { type: "success" | "error" | "info"; title: string; description?: string }) => void;
+    currentUserId: string; // ✅ AJOUTÉ ICI
 }) {
     const [activeLocale, setActiveLocale] = useState<"fr" | "en">("fr");
     const [categoryId, setCategoryId] = useState<string | null>(article?.categoryId ?? null);
@@ -400,7 +406,6 @@ function ArticleFormModal({
     const { startUpload, isUploading } = useUploadThing("articleCover");
     const [coverUrl, setCoverUrl] = useState<string | null>(article?.coverUrl ?? null);
     const [coverMedia, setCoverMedia] = useState<CoverMediaData>(null);
-    // ✅ Nouveau flag pour savoir si l'image a été modifiée
     const [imageModified, setImageModified] = useState(false);
 
     const [error, setError] = useState<string | null>(null);
@@ -421,14 +426,14 @@ function ArticleFormModal({
             status,
             featured,
             publishedAt,
-            // ✅ On n'envoie coverMedia QUE si l'image a été modifiée
             coverMedia: imageModified ? coverMedia : null,
             translations,
         };
 
+        // ✅ AJOUT DE currentUserId DANS LES APPELS
         const result = article
-            ? await updateArticle(article.id, data)
-            : await createArticle(data);
+            ? await updateArticle(article.id, data, currentUserId)
+            : await createArticle(data, currentUserId);
 
         setIsSubmitting(false);
 
@@ -564,7 +569,7 @@ function ArticleFormModal({
                                                         if (res && res[0]) {
                                                             const uploaded = res[0];
                                                             setCoverUrl(uploaded.url);
-                                                            setImageModified(true); // ✅ Marque l'image comme modifiée
+                                                            setImageModified(true);
                                                             setCoverMedia({
                                                                 url: uploaded.url,
                                                                 fileName: uploaded.name,
@@ -594,7 +599,7 @@ function ArticleFormModal({
                                             onClick={() => {
                                                 setCoverUrl(null);
                                                 setCoverMedia(null);
-                                                setImageModified(true); // ✅ Marque l'image comme modifiée (suppression)
+                                                setImageModified(true);
                                                 onToast({
                                                     type: "info",
                                                     title: "Image supprimée",
@@ -634,7 +639,7 @@ function ArticleFormModal({
                                                 if (res && res[0]) {
                                                     const uploaded = res[0];
                                                     setCoverUrl(uploaded.url);
-                                                    setImageModified(true); // ✅ Marque l'image comme modifiée
+                                                    setImageModified(true);
                                                     setCoverMedia({
                                                         url: uploaded.url,
                                                         fileName: uploaded.name,

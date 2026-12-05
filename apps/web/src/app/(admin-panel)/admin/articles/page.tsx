@@ -25,6 +25,7 @@ export default async function ArticlesPage({ searchParams }: PageProps) {
             initialArticles={articles}
             initialCategories={categories}
             initialFilter={filter ?? "all"}
+            currentUserId={session.user.id}
         />
     );
 }

@@ -56,11 +56,12 @@ type Props = {
     initialAchievements: AchievementRow[];
     initialCategories: CategoryOption[];
     initialFilter: string;
+    currentUserId: string;
 };
 
 const FALLBACK_STATUS = { label: "Inconnu", color: "text-slate-600", bgColor: "bg-slate-100" };
 
-export function AchievementsClient({ initialAchievements, initialCategories, initialFilter }: Props) {
+export function AchievementsClient({ initialAchievements, initialCategories, initialFilter, currentUserId }: Props) {
     const router = useRouter();
     const searchParams = useSearchParams();
     const [isPending, startTransition] = useTransition();
@@ -110,7 +111,7 @@ export function AchievementsClient({ initialAchievements, initialCategories, ini
 
     const handleToggleStatus = async (achievementId: string, currentStatus: ContentStatus) => {
         const newStatus: ContentStatus = currentStatus === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
-        const result = await toggleAchievementStatus(achievementId, newStatus);
+        const result = await toggleAchievementStatus(achievementId, newStatus, currentUserId);
         if (result.success) {
             toast({
                 type: "success",
@@ -128,7 +129,7 @@ export function AchievementsClient({ initialAchievements, initialCategories, ini
 
     const handleDelete = async () => {
         if (!deleteTarget) return;
-        const result = await deleteAchievement(deleteTarget.id);
+        const result = await deleteAchievement(deleteTarget.id, currentUserId);
         if (result.success) {
             toast({
                 type: "success",
@@ -342,6 +343,7 @@ export function AchievementsClient({ initialAchievements, initialCategories, ini
                     categories={initialCategories}
                     onClose={closeForm}
                     onToast={toast}
+                    currentUserId={currentUserId}
                 />
             )}
 
@@ -370,11 +372,13 @@ function AchievementFormModal({
     categories,
     onClose,
     onToast,
+    currentUserId,
 }: {
     achievement: AchievementRow | null;
     categories: CategoryOption[];
     onClose: () => void;
     onToast: (params: { type: "success" | "error" | "info"; title: string; description?: string }) => void;
+    currentUserId: string;
 }) {
     const [activeLocale, setActiveLocale] = useState<"fr" | "en">("fr");
     const [categoryId, setCategoryId] = useState<string | null>(achievement?.categoryId ?? null);
@@ -423,8 +427,8 @@ function AchievementFormModal({
         };
 
         const result = achievement
-            ? await updateAchievement(achievement.id, data)
-            : await createAchievement(data);
+            ? await updateAchievement(achievement.id, data, currentUserId)
+            : await createAchievement(data, currentUserId);
 
         setIsSubmitting(false);
 

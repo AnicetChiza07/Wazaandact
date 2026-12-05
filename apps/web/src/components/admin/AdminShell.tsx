@@ -17,6 +17,7 @@ import {
     ImagesIcon,
     ListIcon,
     NewspaperIcon,
+    HandshakeIcon,
     TagIcon,
     TrophyIcon,
     UsersIcon,
@@ -33,7 +34,7 @@ const NAV_CATEGORIES: AdminNavCategory[] = [
         label: "Contenu",
         items: [
             { name: "Articles", href: "/admin/articles", icon: NewspaperIcon },
-            { name: "Offres d'emploi", href: "/admin/offres-emploi", icon: BriefcaseIcon },
+            { name: "Offres d'emploi", href: "/admin/jobs", icon: BriefcaseIcon },
             { name: "Rapports", href: "/admin/reports", icon: FileTextIcon },
             { name: "Réalisations", href: "/admin/achievements", icon: TrophyIcon },
         ],
@@ -41,8 +42,9 @@ const NAV_CATEGORIES: AdminNavCategory[] = [
     {
         label: "Médias & Communauté",
         items: [
-            { name: "Témoignages", href: "/admin/temoignages", icon: ChatTextIcon },
-            { name: "Galerie", href: "/admin/galerie", icon: ImagesIcon },
+            { name: "Partenaires", href: "/admin/partners", icon: HandshakeIcon },
+            { name: "Témoignages", href: "/admin/testimonials", icon: ChatTextIcon },
+            { name: "Galerie", href: "/admin/gallery", icon: ImagesIcon },
         ],
     },
     {
@@ -55,8 +57,8 @@ const NAV_CATEGORIES: AdminNavCategory[] = [
     {
         label: "Système",
         items: [
-            { name: "Utilisateurs", href: "/admin/utilisateurs", icon: UsersIcon },
-            { name: "Paramètres", href: "/admin/parametres", icon: GearIcon },
+            { name: "Utilisateurs", href: "/admin/users", icon: UsersIcon },
+            { name: "Paramètres", href: "/admin/settings", icon: GearIcon },
             { name: "Journal d'audit", href: "/admin/audit", icon: ArchiveIcon },
         ],
     },
