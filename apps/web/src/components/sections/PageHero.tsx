@@ -13,7 +13,7 @@ type PageHeroProps = {
     imagePosition?: string;
     topContent?: ReactNode;
     align?: "left" | "center";
-    titleSize?: "default" | "compact";
+    titleSize?: "default" | "compact" | "article"; // ✅ Ajout du mode "article"
 };
 
 export default function PageHero({
@@ -53,8 +53,9 @@ export default function PageHero({
                 className="absolute inset-0 bg-primary/15 mix-blend-multiply"
             />
 
+            {/* ✅ Espacement desktop augmenté */}
             <div
-                className={`container relative z-10 py-32 ${
+                className={`container relative z-10 py-32 md:py-40 lg:py-48 ${
                     isLeftAligned ? "text-left" : "text-center"
                 }`}
             >
@@ -88,7 +89,9 @@ export default function PageHero({
                     className={`font-semibold leading-[1.12] text-white ${
                         isLeftAligned ? "mr-auto" : "mx-auto"
                     } ${
-                        titleSize === "compact"
+                        titleSize === "article"
+                            ? "max-w-[1200px] text-[clamp(26px,3.2vw,40px)]" // ✅ Mode article : plus compact
+                            : titleSize === "compact"
                             ? "max-w-[780px] text-[clamp(28px,3.5vw,44px)]"
                             : "max-w-[900px] text-[clamp(32px,5vw,58px)]"
                     }`}

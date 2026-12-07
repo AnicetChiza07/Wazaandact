@@ -10,38 +10,55 @@ import {
     CalendarBlankIcon,
     FileTextIcon,
 } from "@phosphor-icons/react";
-import {
-    jobCategories,
-    jobs,
-    type Job,
-    type JobCategoryId,
-    type Locale,
-} from "@/data/jobs";
 
 const JOBS_PER_PAGE = 9;
 
-function formatDate(date: string, locale: Locale) {
+// Types pour les données
+type JobData = {
+    id: string;
+    slug: string;
+    title: string;
+    summary: string;
+    category: string;
+    categoryId: string;
+    deadline: string | null;
+    status: string;
+    pdfUrl: string | null;
+};
+
+type CategoryData = {
+    id: string;
+    name: string;
+};
+
+function formatDate(dateString: string | null, locale: string) {
+    if (!dateString) return "";
     return new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", {
         day: "numeric",
         month: "short",
         year: "numeric",
-    }).format(new Date(`${date}T12:00:00`));
+    }).format(new Date(dateString));
 }
 
-export default function JobsListing({ locale }: { locale: Locale }) {
+export default function JobsListing({
+    jobs,
+    categories,
+    locale,
+}: {
+    jobs: JobData[];
+    categories: CategoryData[];
+    locale: string;
+}) {
     const t = useTranslations("JobsPage");
-    const [activeCategory, setActiveCategory] = useState<
-        JobCategoryId | "all"
-    >("all");
+    const [activeCategory, setActiveCategory] = useState<string>("all");
     const [currentPage, setCurrentPage] = useState(1);
 
     const filteredJobs = useMemo(() => {
         if (activeCategory === "all") {
             return jobs;
         }
-
-        return jobs.filter((job) => job.category === activeCategory);
-    }, [activeCategory]);
+        return jobs.filter((job) => job.categoryId === activeCategory);
+    }, [activeCategory, jobs]);
 
     const totalPages = Math.ceil(filteredJobs.length / JOBS_PER_PAGE);
     const startIndex = (currentPage - 1) * JOBS_PER_PAGE;
@@ -50,23 +67,22 @@ export default function JobsListing({ locale }: { locale: Locale }) {
         startIndex + JOBS_PER_PAGE,
     );
 
-    function selectCategory(category: JobCategoryId | "all") {
+    function selectCategory(category: string) {
         setActiveCategory(category);
         setCurrentPage(1);
     }
 
-    function countForCategory(category: JobCategoryId | "all") {
+    function countForCategory(category: string) {
         if (category === "all") {
             return jobs.length;
         }
-
-        return jobs.filter((job) => job.category === category).length;
+        return jobs.filter((job) => job.categoryId === category).length;
     }
 
     return (
         <section className="section bg-slate-50">
             <div className="container">
-                {/* Filtres et nombres d’offres */}
+                {/* Filtres et nombres d'offres */}
                 <div className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     <button
                         type="button"
@@ -90,27 +106,27 @@ export default function JobsListing({ locale }: { locale: Locale }) {
                         </span>
                     </button>
 
-                    {jobCategories.map((category) => (
+                    {categories.map((category) => (
                         <button
-                            key={category}
+                            key={category.id}
                             type="button"
-                            aria-pressed={activeCategory === category}
-                            onClick={() => selectCategory(category)}
+                            aria-pressed={activeCategory === category.id}
+                            onClick={() => selectCategory(category.id)}
                             className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-5 py-3 text-[13px] font-semibold transition-colors ${
-                                activeCategory === category
+                                activeCategory === category.id
                                     ? "border-ink bg-ink text-white"
                                     : "border-slate-200 bg-white text-ink hover:border-primary"
                             }`}
                         >
-                            {t(`categories.${category}`)}
+                            {category.name}
                             <span
                                 className={`flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[11px] ${
-                                    activeCategory === category
+                                    activeCategory === category.id
                                         ? "bg-white/15 text-white"
                                         : "bg-slate-100 text-slate-600"
                                 }`}
                             >
-                                {countForCategory(category)}
+                                {countForCategory(category.id)}
                             </span>
                         </button>
                     ))}
@@ -121,7 +137,7 @@ export default function JobsListing({ locale }: { locale: Locale }) {
                     <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         {visibleJobs.map((job) => (
                             <JobCard
-                                key={job.slug[locale]}
+                                key={job.id}
                                 job={job}
                                 locale={locale}
                             />
@@ -210,14 +226,14 @@ function JobCard({
     job,
     locale,
 }: {
-    job: Job;
-    locale: Locale;
+    job: JobData;
+    locale: string;
 }) {
     const t = useTranslations("JobsPage");
 
     return (
         <Link
-            href={`/${locale}/offres-emploi/${job.slug[locale]}`}
+            href={`/${locale}/offres-emploi/${job.slug}`}
             className="group flex min-h-[300px] flex-col rounded-[24px] border border-slate-200 bg-white p-5 transition-colors duration-300 hover:border-primary/60 min-[481px]:p-6"
         >
             <div className="flex flex-wrap items-center gap-3">
@@ -225,11 +241,13 @@ function JobCard({
                     <FileTextIcon size={21} />
                 </span>
 
-                <span className="rounded-full bg-primary/10 px-3 py-1.5 text-[12px] font-semibold text-ink">
-                    {t(`categories.${job.category}`)}
-                </span>
+                {job.category && (
+                    <span className="rounded-full bg-primary/10 px-3 py-1.5 text-[12px] font-semibold text-ink">
+                        {job.category}
+                    </span>
+                )}
 
-                {job.status === "closed" && (
+                {job.status === "CLOSED" && (
                     <span className="rounded-full bg-slate-100 px-3 py-1.5 text-[12px] font-medium text-slate-500">
                         {t("closed")}
                     </span>
@@ -237,21 +255,23 @@ function JobCard({
             </div>
 
             <h2 className="mt-5 font-display text-[20px] font-semibold leading-snug text-ink transition-colors group-hover:text-primary">
-                {job.title[locale]}
+                {job.title}
             </h2>
 
             <p className="mt-3 line-clamp-2 text-[14px] leading-relaxed text-slate-600">
-                {job.summary[locale]}
+                {job.summary}
             </p>
 
             <div className="mt-auto flex flex-col border-t border-slate-100 pt-5">
-                <span className="inline-flex items-center gap-2 text-[13px] text-slate-500">
-                    <CalendarBlankIcon size={16} />
-                    <span>{t("deadline")} :</span>
-                    <time dateTime={job.deadline}>
-                        {formatDate(job.deadline, locale)}
-                    </time>
-                </span>
+                {job.deadline && (
+                    <span className="inline-flex items-center gap-2 text-[13px] text-slate-500">
+                        <CalendarBlankIcon size={16} />
+                        <span>{t("deadline")} :</span>
+                        <time dateTime={job.deadline}>
+                            {formatDate(job.deadline, locale)}
+                        </time>
+                    </span>
+                )}
 
                 <span className="mt-3 inline-flex items-center gap-2 text-[13px] font-semibold text-ink transition-colors group-hover:text-primary">
                     {t("readMore")}

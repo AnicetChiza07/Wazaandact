@@ -8,7 +8,6 @@ import Achievements from "@/components/sections/Achievements";
 import Gallery from "@/components/sections/Gallery";
 import DonationCta from "@/components/sections/DonationCta";
 import BlogPreview from "@/components/sections/BlogPreview";
-import { getLatestPosts } from "@/data/posts";
 import Testimonials from "@/components/sections/Testimonials";
 import Partners from "@/components/sections/Partners";
 
@@ -29,11 +28,11 @@ export default async function Home({
             <AboutIntro locale={locale} />
             <MissionVision />
             <Stats />
-            <Achievements />
-            <Gallery />
+            <Achievements locale={locale} />
+            <Gallery locale={locale} />
             <DonationCta locale={locale} />
-            <BlogPreview locale={locale} posts={getLatestPosts(3)} />
-            <Testimonials />
+            <BlogPreview locale={locale} />
+            <Testimonials locale={locale} />
             <Partners locale={locale} />
         </>
     );

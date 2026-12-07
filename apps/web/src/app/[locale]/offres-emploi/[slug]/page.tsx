@@ -8,65 +8,148 @@ import {
     MapPinLineIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import PageHero from "@/components/sections/PageHero";
-import { getJobBySlug, jobs, type Locale } from "@/data/jobs";
+import TipTapRenderer, { type TipTapDoc } from "@/components/TipTapRenderer";
+import DownloadPdfButton from "@/components/DownloadPdfButton";
+import { db } from "@/lib/db";
+import type { ContentLocale } from "@/generated/prisma/client";
 
 export const instant = false;
 
-function formatDate(date: string, locale: Locale) {
+function formatDate(dateString: string | null, locale: string) {
+    if (!dateString) return "";
     return new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", {
         day: "numeric",
         month: "long",
         year: "numeric",
-    }).format(new Date(`${date}T12:00:00`));
+    }).format(new Date(dateString));
 }
 
-function formatFileSize(bytes: number, locale: Locale) {
-    const size = bytes / 1024;
-    const number = new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-GB", {
-        maximumFractionDigits: 0,
-    }).format(size);
+/* ------------------------------------------------------------------ */
+/* SEO dynamique                                                       */
+/* ------------------------------------------------------------------ */
 
-    return `${number} Ko`;
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ locale: string; slug: string }>;
+}): Promise<Metadata> {
+    const { locale, slug } = await params;
+
+    if (locale !== "fr" && locale !== "en") return {};
+
+    const translation = await db.jobTranslation.findUnique({
+        where: {
+            locale_slug: {
+                locale: locale as ContentLocale,
+                slug,
+            },
+        },
+        include: {
+            job: {
+                select: {
+                    status: true,
+                },
+            },
+        },
+    });
+
+    // 🔒 Sécurité : aucun brouillon ne doit être référencé
+    if (!translation || translation.job.status === "DRAFT") return {};
+
+    return {
+        title: `${translation.title} | Waza and Act`,
+        description: translation.summary ?? "",
+        openGraph: {
+            title: translation.title,
+            description: translation.summary ?? "",
+            type: "article",
+        },
+    };
 }
 
-export function generateStaticParams() {
-    return jobs.flatMap((job) => [
-        { slug: job.slug.fr },
-        { slug: job.slug.en },
-    ]);
-}
+/* ------------------------------------------------------------------ */
+/* Page                                                                */
+/* ------------------------------------------------------------------ */
 
 export default async function JobDetailPage({
     params,
 }: {
     params: Promise<{ locale: string; slug: string }>;
 }) {
-    const { locale: rawLocale, slug } = await params;
-    const locale: Locale = rawLocale === "en" ? "en" : "fr";
-    const job = getJobBySlug(slug, locale);
+    const { locale, slug } = await params;
 
-    if (!job) {
+    if (locale !== "fr" && locale !== "en") {
         notFound();
     }
 
-    const t = await getTranslations({
-        locale,
-        namespace: "JobDetail",
-    });
-    const jobsT = await getTranslations({
-        locale,
-        namespace: "JobsPage",
+    // ✅ Récupérer l'offre par slug + locale
+    const translation = await db.jobTranslation.findUnique({
+        where: {
+            locale_slug: {
+                locale: locale as ContentLocale,
+                slug,
+            },
+        },
+        include: {
+            job: {
+                include: {
+                    category: {
+                        include: {
+                            translations: true,
+                        },
+                    },
+                    pdf: true,
+                },
+            },
+        },
     });
 
-    const title = job.title[locale];
-    const relatedJobs = jobs
-        .filter(
-            (item) =>
-                item.category === job.category &&
-                item.slug[locale] !== job.slug[locale],
-        )
-        .slice(0, 3);
+    // 🔒 Sécurité : les brouillons ne sont jamais visibles publiquement
+    if (!translation || translation.job.status === "DRAFT") {
+        notFound();
+    }
+
+    const job = translation.job;
+    const isClosed = job.status === "CLOSED";
+
+    const categoryName = job.category?.translations.find(
+        (t) => t.locale === locale,
+    )?.name;
+
+    const t = await getTranslations({ locale, namespace: "JobDetail" });
+    const jobsT = await getTranslations({ locale, namespace: "JobsPage" });
+
+    // ✅ Offres similaires (uniquement si une catégorie existe)
+    const relatedJobs = job.categoryId
+        ? await db.job.findMany({
+              where: {
+                  status: "PUBLISHED",
+                  categoryId: job.categoryId,
+                  id: { not: job.id },
+              },
+              take: 3,
+              orderBy: [{ sortOrder: "asc" }, { publishedAt: "desc" }],
+              include: {
+                  translations: true,
+              },
+          })
+        : [];
+
+    const relatedJobsData = relatedJobs
+        .map((relatedJob) => {
+            const relatedTranslation = relatedJob.translations.find(
+                (item) => item.locale === locale,
+            );
+            return {
+                id: relatedJob.id,
+                slug: relatedTranslation?.slug ?? "",
+                title: relatedTranslation?.title ?? "",
+                summary: relatedTranslation?.summary ?? "",
+            };
+        })
+        .filter((item) => item.slug && item.title);
 
     return (
         <>
@@ -74,11 +157,11 @@ export default async function JobDetailPage({
                 image="/images/about.jpg"
                 imageAlt=""
                 currentPage={jobsT("hero.breadcrumb")}
-                title={title}
+                title={translation.title}
                 accent=""
                 description=""
                 align="left"
-                titleSize="compact"
+                titleSize="article"
                 topContent={
                     <Link
                         href={`/${locale}/offres-emploi`}
@@ -90,9 +173,9 @@ export default async function JobDetailPage({
                 }
             />
 
-            {job.status === "closed" && (
+            {isClosed && (
                 <div className="border-b border-red-500/20 bg-red-500/10">
-                    <div className="container text-center py-4">
+                    <div className="container py-4 text-center">
                         <p className="text-[14px] font-medium text-red-700">
                             {t("closedNotice")}
                         </p>
@@ -103,51 +186,14 @@ export default async function JobDetailPage({
             <section className="section bg-white">
                 <div className="container">
                     <div className="grid items-start gap-8 lg:grid-cols-[1fr_360px] lg:gap-12">
-                        {/* Description */}
+                        {/* Description complète (TipTap) */}
                         <article className="order-2 min-w-0 lg:order-1">
-                            <div className="space-y-9">
-                                {job.sections.map((section, index) => (
-                                    <section key={index}>
-                                        <h2 className="font-display text-[clamp(22px,2.5vw,30px)] font-semibold leading-tight text-ink">
-                                            {section.heading[locale]}
-                                        </h2>
-
-                                        {section.paragraphs?.[locale]?.length && (
-                                            <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-slate-600">
-                                                {section.paragraphs[locale].map(
-                                                    (paragraph, paragraphIndex) => (
-                                                        <p key={paragraphIndex}>
-                                                            {paragraph}
-                                                        </p>
-                                                    ),
-                                                )}
-                                            </div>
-                                        )}
-
-                                        {section.bullets?.[locale]?.length && (
-                                            <ul className="mt-4 space-y-3">
-                                                {section.bullets[locale].map(
-                                                    (item, itemIndex) => (
-                                                        <li
-                                                            key={itemIndex}
-                                                            className="flex gap-3 text-[15px] leading-relaxed text-slate-600"
-                                                        >
-                                                            <span
-                                                                aria-hidden="true"
-                                                                className="mt-[10px] h-2 w-2 shrink-0 rounded-full bg-primary"
-                                                            />
-                                                            <span>{item}</span>
-                                                        </li>
-                                                    ),
-                                                )}
-                                            </ul>
-                                        )}
-                                    </section>
-                                ))}
-                            </div>
+                            <TipTapRenderer
+                                doc={translation.contentJson as TipTapDoc | null}
+                            />
                         </article>
 
-                        {/* Panneau d’informations et de téléchargement */}
+                        {/* Panneau d'informations et de téléchargement */}
                         <aside className="order-1 lg:sticky lg:top-28 lg:order-2">
                             <div className="relative overflow-hidden rounded-[24px] bg-linear-to-br from-ink via-ink to-ink-soft p-6 text-white min-[481px]:p-7">
                                 <span
@@ -160,85 +206,80 @@ export default async function JobDetailPage({
                                 />
 
                                 <div className="relative">
-                                    <span className="inline-flex rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-ink">
-                                        {jobsT(`categories.${job.category}`)}
-                                    </span>
+                                    {categoryName && (
+                                        <span className="inline-flex rounded-full bg-primary px-4 py-2 text-[12px] font-semibold text-ink">
+                                            {categoryName}
+                                        </span>
+                                    )}
 
                                     <dl className="mt-6 space-y-5">
-                                        <div>
-                                            <dt className="inline-flex items-center gap-2 text-[12px] text-white/55">
-                                                <CalendarBlankIcon size={16} />
-                                                {t("publishedAt")}
-                                            </dt>
-                                            <dd className="mt-1 text-[14px] text-white">
-                                                {formatDate(
-                                                    job.publishedAt,
-                                                    locale,
-                                                )}
-                                            </dd>
-                                        </div>
+                                        {job.publishedAt && (
+                                            <div>
+                                                <dt className="inline-flex items-center gap-2 text-[12px] text-white/55">
+                                                    <CalendarBlankIcon size={16} />
+                                                    {t("publishedAt")}
+                                                </dt>
+                                                <dd className="mt-1 text-[14px] text-white">
+                                                    {formatDate(
+                                                        job.publishedAt.toISOString(),
+                                                        locale,
+                                                    )}
+                                                </dd>
+                                            </div>
+                                        )}
 
-                                        <div>
-                                            <dt className="inline-flex items-center gap-2 text-[12px] text-white/55">
-                                                <CalendarBlankIcon size={16} />
-                                                {t("deadline")}
-                                            </dt>
-                                            <dd className="mt-1 text-[14px] text-white">
-                                                {formatDate(
-                                                    job.deadline,
-                                                    locale,
-                                                )}
-                                            </dd>
-                                        </div>
+                                        {job.deadline && (
+                                            <div>
+                                                <dt className="inline-flex items-center gap-2 text-[12px] text-white/55">
+                                                    <CalendarBlankIcon size={16} />
+                                                    {t("deadline")}
+                                                </dt>
+                                                <dd className="mt-1 text-[14px] text-white">
+                                                    {formatDate(
+                                                        job.deadline.toISOString(),
+                                                        locale,
+                                                    )}
+                                                </dd>
+                                            </div>
+                                        )}
 
-                                        {job.location && (
+                                        {translation.location && (
                                             <div>
                                                 <dt className="inline-flex items-center gap-2 text-[12px] text-white/55">
                                                     <MapPinLineIcon size={16} />
                                                     {t("location")}
                                                 </dt>
                                                 <dd className="mt-1 text-[14px] text-white">
-                                                    {job.location[locale]}
+                                                    {translation.location}
                                                 </dd>
                                             </div>
                                         )}
 
-                                        {job.contractType && (
+                                        {translation.contractType && (
                                             <div>
                                                 <dt className="inline-flex items-center gap-2 text-[12px] text-white/55">
                                                     <BriefcaseIcon size={16} />
                                                     {t("contractType")}
                                                 </dt>
                                                 <dd className="mt-1 text-[14px] text-white">
-                                                    {job.contractType[locale]}
+                                                    {translation.contractType}
                                                 </dd>
                                             </div>
                                         )}
                                     </dl>
 
                                     <div className="mt-7 border-t border-white/15 pt-6">
-                                        {job.status === "open" && job.pdfUrl ? (
-                                            <a
-                                                href={job.pdfUrl}
-                                                download
-                                                className="group inline-flex w-full items-center justify-between gap-3 rounded-full bg-primary py-3 pl-5 pr-3 text-[14px] font-semibold text-ink transition-all hover:-translate-y-0.5 hover:brightness-110"
-                                            >
-                                                <span className="inline-flex items-center gap-2">
-                                                    <DownloadSimpleIcon
-                                                        size={18}
-                                                    />
-                                                    {t("downloadOffer")}
-                                                </span>
-                                                <span className="rounded-full bg-ink/10 px-3 py-1 text-[11px]">
-                                                    PDF
-                                                    {job.pdfSizeBytes
-                                                        ? ` · ${formatFileSize(
-                                                              job.pdfSizeBytes,
-                                                              locale,
-                                                          )}`
-                                                        : ""}
-                                                </span>
-                                            </a>
+                                        {!isClosed && job.pdf?.url ? (
+                                            <DownloadPdfButton
+                                                href={job.pdf.url}
+                                                fileName={
+                                                    job.pdf.fileName ??
+                                                    `offre-${translation.slug}`
+                                                }
+                                                fileSizeBytes={job.pdf.sizeBytes}
+                                                downloadLabel={t("downloadOffer")}
+                                                pdfLabel="PDF"
+                                            />
                                         ) : (
                                             <button
                                                 type="button"
@@ -246,7 +287,7 @@ export default async function JobDetailPage({
                                                 className="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-slate-300 px-5 py-3 text-[14px] font-semibold text-slate-600"
                                             >
                                                 <DownloadSimpleIcon size={18} />
-                                                {job.status === "closed"
+                                                {isClosed
                                                     ? t("closed")
                                                     : t("pdfUnavailable")}
                                             </button>
@@ -262,30 +303,32 @@ export default async function JobDetailPage({
                     </div>
 
                     {/* Autres offres de la même catégorie */}
-                    {relatedJobs.length > 0 && (
+                    {relatedJobsData.length > 0 && (
                         <div className="mt-16 border-t border-slate-200 pt-10">
                             <h2 className="font-display text-[clamp(24px,3vw,34px)] font-semibold text-ink">
                                 {t("relatedJobs")}
                             </h2>
 
                             <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                                {relatedJobs.map((item) => (
+                                {relatedJobsData.map((item) => (
                                     <Link
-                                        key={item.slug[locale]}
-                                        href={`/${locale}/offres-emploi/${item.slug[locale]}`}
+                                        key={item.id}
+                                        href={`/${locale}/offres-emploi/${item.slug}`}
                                         className="group rounded-[20px] border border-slate-200 p-5 transition-colors hover:border-primary/60"
                                     >
-                                        <span className="text-[12px] font-medium text-primary">
-                                            {jobsT(
-                                                `categories.${item.category}`,
-                                            )}
-                                        </span>
+                                        {categoryName && (
+                                            <span className="text-[12px] font-medium text-primary">
+                                                {categoryName}
+                                            </span>
+                                        )}
                                         <h3 className="mt-2 font-display text-[18px] font-semibold leading-snug text-ink transition-colors group-hover:text-primary">
-                                            {item.title[locale]}
+                                            {item.title}
                                         </h3>
-                                        <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-slate-600">
-                                            {item.summary[locale]}
-                                        </p>
+                                        {item.summary && (
+                                            <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-slate-600">
+                                                {item.summary}
+                                            </p>
+                                        )}
                                     </Link>
                                 ))}
                             </div>

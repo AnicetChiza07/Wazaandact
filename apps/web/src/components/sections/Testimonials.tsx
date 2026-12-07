@@ -1,6 +1,7 @@
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { QuotesIcon } from "@phosphor-icons/react/dist/ssr";
-import { testimonials } from "@/data/testimonials";
+import { db } from "@/lib/db";
+import type { ContentLocale } from "@/generated/prisma/client";
 
 function initials(name: string) {
     return name
@@ -46,7 +47,6 @@ function Card({ item }: { item: Item }) {
     );
 }
 
-/** Colonne qui défile en boucle grâce à la duplication du contenu. */
 function Column({
     items,
     direction,
@@ -77,17 +77,38 @@ function Column({
     );
 }
 
-export default function Testimonials() {
-    const t = useTranslations("Testimonials");
+export default async function Testimonials({ locale }: { locale: string }) {
+    const t = await getTranslations("Testimonials");
 
-    const items: Item[] = testimonials.map((id) => ({
-        id,
-        quote: t(`items.${id}.quote`),
-        name: t(`items.${id}.name`),
-        role: t(`items.${id}.role`),
-    }));
+    // ✅ Récupérer les témoignages PUBLISHED depuis Neon
+    const dbTestimonials = await db.testimonial.findMany({
+        where: {
+            status: "PUBLISHED",
+        },
+        orderBy: [{ sortOrder: "asc" }, { publishedAt: "desc" }],
+        include: {
+            translations: true,
+        },
+    });
 
-    // Répartition en deux colonnes : 1, 3, 5… à gauche ; 2, 4, 6… à droite.
+    // ✅ Transformer les données
+    const items: Item[] = dbTestimonials.map((item) => {
+        const translation = item.translations.find(
+            (tr) => tr.locale === locale
+        ) || item.translations[0];
+
+        return {
+            id: item.id,
+            quote: translation?.quote ?? "",
+            name: translation?.name ?? "",
+            role: translation?.role ?? "",
+        };
+    });
+
+    // Si aucun témoignage, on n'affiche rien
+    if (items.length === 0) return null;
+
+    // Répartition en deux colonnes pour l'effet marquee
     const first = items.filter((_, index) => index % 2 === 0);
     const second = items.filter((_, index) => index % 2 === 1);
 

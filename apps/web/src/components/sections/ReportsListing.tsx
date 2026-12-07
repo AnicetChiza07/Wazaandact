@@ -8,14 +8,31 @@ import {
     FileTextIcon,
     MagnifyingGlassIcon,
 } from "@phosphor-icons/react";
-import type { Report } from "@/data/reports";
 
-function formatDate(date: string, locale: string) {
+// Types pour les données
+type ReportData = {
+    id: string;
+    slug: string;
+    title: string;
+    summary: string;
+    category: string;
+    categoryId: string;
+    publishedAt: string | null;
+    pdfUrl: string | null;
+};
+
+type CategoryData = {
+    id: string;
+    name: string;
+};
+
+function formatDate(dateString: string | null, locale: string) {
+    if (!dateString) return "";
     return new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", {
         day: "numeric",
         month: "short",
         year: "numeric",
-    }).format(new Date(`${date}T12:00:00`));
+    }).format(new Date(dateString));
 }
 
 function normalize(value: string) {
@@ -28,36 +45,33 @@ function normalize(value: string) {
 
 export default function ReportsListing({
     reports,
+    categories,
     locale,
 }: {
-    reports: Report[];
+    reports: ReportData[];
+    categories: CategoryData[];
     locale: string;
 }) {
     const t = useTranslations("ReportsPage");
     const [search, setSearch] = useState("");
-    const [activeCategory, setActiveCategory] = useState("all");
-
-    const categories = Array.from(
-        new Set(reports.map((report) => report.category)),
-    );
+    const [activeCategory, setActiveCategory] = useState<string>("all");
 
     const filteredReports = useMemo(() => {
         const query = normalize(search);
-        const currentLocale = locale === "fr" ? "fr" : "en";
 
         return reports.filter((report) => {
             const matchesCategory =
                 activeCategory === "all" ||
-                report.category === activeCategory;
+                report.categoryId === activeCategory;
 
             const matchesSearch =
                 !query ||
-                normalize(report.title[currentLocale]).includes(query) ||
-                normalize(report.summary[currentLocale]).includes(query);
+                normalize(report.title).includes(query) ||
+                normalize(report.summary).includes(query);
 
             return matchesCategory && matchesSearch;
         });
-    }, [activeCategory, locale, reports, search]);
+    }, [activeCategory, reports, search]);
 
     return (
         <section className="section bg-slate-50">
@@ -98,17 +112,17 @@ export default function ReportsListing({
 
                         {categories.map((category) => (
                             <button
-                                key={category}
+                                key={category.id}
                                 type="button"
-                                aria-pressed={activeCategory === category}
-                                onClick={() => setActiveCategory(category)}
+                                aria-pressed={activeCategory === category.id}
+                                onClick={() => setActiveCategory(category.id)}
                                 className={`shrink-0 rounded-full border px-5 py-3 text-[13px] font-semibold transition-colors ${
-                                    activeCategory === category
+                                    activeCategory === category.id
                                         ? "border-ink bg-ink text-white"
                                         : "border-slate-200 bg-white text-ink hover:border-primary"
                                 }`}
                             >
-                                {t(`categories.${category}`)}
+                                {category.name}
                             </button>
                         ))}
                     </div>
@@ -117,61 +131,63 @@ export default function ReportsListing({
                 {/* Cartes de documents */}
                 {filteredReports.length > 0 ? (
                     <div className="mt-8 grid gap-5 md:grid-cols-2">
-                        {filteredReports.map((report) => {
-                            const currentLocale = locale === "fr" ? "fr" : "en";
-
-                            return (
-                                <article
-                                    key={report.slug}
-                                    className="flex min-h-[260px] flex-col rounded-[24px] border border-slate-200 bg-white p-6 transition-colors duration-300 hover:border-primary/60 min-[481px]:p-7"
-                                >
-                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px]">
+                        {filteredReports.map((report) => (
+                            <article
+                                key={report.id}
+                                className="flex min-h-[260px] flex-col rounded-[24px] border border-slate-200 bg-white p-6 transition-colors duration-300 hover:border-primary/60 min-[481px]:p-7"
+                            >
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px]">
+                                    {report.category && (
                                         <span className="font-semibold text-primary">
-                                            {t(`categories.${report.category}`)}
+                                            {report.category}
                                         </span>
+                                    )}
 
+                                    {report.category && report.publishedAt && (
                                         <span
                                             aria-hidden="true"
                                             className="h-1 w-1 shrink-0 rounded-full bg-slate-300"
                                         />
+                                    )}
 
+                                    {report.publishedAt && (
                                         <time
-                                            dateTime={report.date}
+                                            dateTime={report.publishedAt}
                                             className="text-slate-500"
                                         >
-                                            {formatDate(report.date, locale)}
+                                            {formatDate(report.publishedAt, locale)}
                                         </time>
-                                    </div>
+                                    )}
+                                </div>
 
-                                    <h2 className="mt-4 font-display text-[clamp(20px,2vw,25px)] font-semibold leading-snug text-ink">
-                                        {report.title[currentLocale]}
-                                    </h2>
+                                <h2 className="mt-4 font-display text-[clamp(20px,2vw,25px)] font-semibold leading-snug text-ink">
+                                    {report.title}
+                                </h2>
 
-                                    <p className="mt-3 line-clamp-3 text-[14px] leading-relaxed text-slate-600">
-                                        {report.summary[currentLocale]}
-                                    </p>
+                                <p className="mt-3 line-clamp-3 text-[14px] leading-relaxed text-slate-600">
+                                    {report.summary}
+                                </p>
 
-                                    <div className="mt-auto flex items-center justify-between gap-4 border-t border-slate-100 pt-5">
-                                        <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-[12px] font-medium text-ink">
-                                            <FileTextIcon size={15} />
-                                            PDF
-                                        </span>
+                                <div className="mt-auto flex items-center justify-between gap-4 border-t border-slate-100 pt-5">
+                                    <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-[12px] font-medium text-ink">
+                                        <FileTextIcon size={15} />
+                                        PDF
+                                    </span>
 
-                                        <Link
-                                            href={`/${locale}/rapports/${report.slug}`}
-                                            className="group inline-flex items-center gap-2 text-[14px] font-semibold text-ink transition-colors hover:text-primary"
-                                        >
-                                            {t("readMore")}
-                                            <ArrowUpRightIcon
-                                                size={17}
-                                                weight="bold"
-                                                className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                                            />
-                                        </Link>
-                                    </div>
-                                </article>
-                            );
-                        })}
+                                    <Link
+                                        href={`/${locale}/rapports/${report.slug}`}
+                                        className="group inline-flex items-center gap-2 text-[14px] font-semibold text-ink transition-colors hover:text-primary"
+                                    >
+                                        {t("readMore")}
+                                        <ArrowUpRightIcon
+                                            size={17}
+                                            weight="bold"
+                                            className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                                        />
+                                    </Link>
+                                </div>
+                            </article>
+                        ))}
                     </div>
                 ) : (
                     <p className="mt-8 rounded-[24px] border border-slate-200 bg-white p-6 text-[15px] text-slate-600">

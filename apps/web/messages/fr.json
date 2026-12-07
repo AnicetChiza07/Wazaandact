@@ -389,27 +389,26 @@
     "ContactPage": {
         "hero": {
             "breadcrumb": "Contact",
-            "title": "Échangeons",
-            "accent": "ensemble",
-            "description": "Notre équipe est à votre écoute pour répondre à vos questions et échanger avec vous."
+            "title": "Contactez-",
+            "accent": "nous",
+            "description": "Une question, un partenariat ou une suggestion ? N'hésitez pas à nous écrire."
         },
-        "contactBadge": "Nous contacter",
-        "contactTitle": "Parlons de votre démarche",
-        "contactDescription": "Notre équipe est disponible pour répondre à vos questions et échanger sur vos besoins.",
-        "complaintsNote": "Pour transmettre une plainte ou un retour confidentiel, écrivez à",
-        "formBadge": "Écrivez-nous",
-        "formTitle": "Comment pouvons-nous vous aider ?",
-        "formDescription": "Remplissez le formulaire et notre équipe pourra prendre connaissance de votre demande.",
+        "contactBadge": "Nos coordonnées",
+        "contactTitle": "Restons en contact",
+        "contactDescription": "Notre équipe est à votre disposition pour répondre à toutes vos questions.",
+        "complaintsNote": "Pour toute plainte ou signalement confidentiel :",
+        "formDescription": "Remplissez le formulaire ci-dessous et nous vous répondrons dans les plus brefs délais.",
         "nameLabel": "Nom complet",
-        "namePlaceholder": "Votre nom",
+        "namePlaceholder": "Jean Dupont",
         "emailFieldLabel": "Adresse e-mail",
-        "emailPlaceholder": "vous@exemple.com",
-        "subjectLabel": "Objet",
-        "subjectPlaceholder": "Le sujet de votre message",
-        "messageLabel": "Votre message",
+        "emailPlaceholder": "jean@exemple.com",
+        "subjectLabel": "Sujet",
+        "subjectPlaceholder": "Objet de votre message",
+        "messageLabel": "Message",
         "messagePlaceholder": "Écrivez votre message ici...",
         "submit": "Envoyer le message",
-        "formNote": "Le formulaire sera activé lorsque le service d’envoi des messages sera connecté."
+        "sending": "Envoi en cours...",
+        "formNote": "Vos données sont traitées de manière confidentielle conformément à notre politique de protection des données."
     },
     "NewsPage": {
         "hero": {
@@ -443,12 +442,12 @@
         "allNews": "Toutes les actualités"
     },
     "ArticlePage": {
-        "breadcrumb": "Actualités",
+        "breadcrumb": "Actualité",
         "backToNews": "Retour aux actualités",
         "readTime": "{minutes} min de lecture",
-        "shareArticle": "Partager cet article",
         "copyLink": "Copier le lien",
-        "copied": "Lien copié"
+        "copied": "Lien copié !",
+        "shareArticle": "Partager l'article"
     },
     "ReportsPage": {
         "hero": {
