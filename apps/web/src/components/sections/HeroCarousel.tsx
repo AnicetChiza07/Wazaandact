@@ -174,20 +174,20 @@ export default function HeroCarousel({ locale }: { locale: string }) {
                                     {t(`slides.${index}.description`)}
                                 </p>
 
-                                <div
-                                    className="animate-fade-up mt-3 flex flex-col items-center gap-3 sm:flex-row"
+                                                                <div
+                                    className="animate-fade-up mt-3 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row"
                                     style={{ animationDelay: "440ms" }}
                                 >
                                     <Link
                                         href={`/${locale}${DONATE_HREF}`}
-                                        className="inline-flex items-center justify-center rounded-full bg-primary px-8 py-[14px] text-[15px] font-semibold text-ink transition-all duration-300 hover:-translate-y-[2px] hover:brightness-110 focus-visible:outline-white"
+                                        className="inline-flex w-full items-center justify-center rounded-full bg-primary px-8 py-[14px] text-[15px] font-semibold text-ink transition-all duration-300 hover:-translate-y-[2px] hover:brightness-110 focus-visible:outline-white sm:w-auto"
                                     >
                                         {donateLabel}
                                     </Link>
 
                                     <Link
                                         href={`/${locale}${slide.href}`}
-                                        className="group inline-flex items-center gap-3 rounded-full border border-white/40 bg-white/10 px-6 py-[14px] text-[15px] font-semibold text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-[2px] hover:border-primary hover:bg-white/20 focus-visible:outline-white"
+                                        className="group inline-flex w-full items-center justify-center gap-3 rounded-full border border-white/40 bg-white/10 px-6 py-[14px] text-[15px] font-semibold text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-[2px] hover:border-primary hover:bg-white/20 focus-visible:outline-white sm:w-auto"
                                     >
                                         {t(`slides.${index}.cta`)}
                                         <ArrowRightIcon
