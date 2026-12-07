@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { getAdminSession } from "@/lib/auth/guards";
 import { getSiteSettings } from "./actions";
 import { SettingsClient } from "@/components/admin/settings/SettingsClient";
+import type { SocialMediaLinks } from "@/lib/settings-helpers"; // ✅ Ajout de l'import du type
 
 export const instant = false;
 
@@ -12,9 +13,15 @@ export default async function SettingsPage() {
 
     const settings = await getSiteSettings();
 
+    // ✅ Cast explicite pour convertir le JsonValue de Prisma en ton type strict
+    const typedSettings = {
+        ...settings,
+        socialMedia: (settings.socialMedia as SocialMediaLinks | null) ?? null,
+    };
+
     return (
         <SettingsClient
-            initialSettings={settings}
+            initialSettings={typedSettings}
             currentUserId={session.user.id}
         />
     );

@@ -412,23 +412,20 @@
             "accent": "together",
             "description": "Our team is ready to answer your questions and hear from you."
         },
-        "contactBadge": "Contact us",
-        "contactTitle": "Let’s talk about your needs",
-        "contactDescription": "Our team is available to answer your questions and discuss how we can help.",
-        "complaintsNote": "To submit a complaint or confidential feedback, write to",
-        "formBadge": "Send us a message",
-        "formTitle": "How can we help you?",
-        "formDescription": "Complete the form so our team can review your request.",
-        "nameLabel": "Full name",
-        "namePlaceholder": "Your name",
-        "emailFieldLabel": "Email address",
-        "emailPlaceholder": "you@example.com",
-        "subjectLabel": "Subject",
-        "subjectPlaceholder": "The subject of your message",
-        "messageLabel": "Your message",
-        "messagePlaceholder": "Write your message here...",
-        "submit": "Send message",
-        "formNote": "The form will be enabled once the messaging service is connected."
+        "featuredHeading": "Featured",
+        "featured": "Featured article",
+        "categoriesLabel": "Filter by category",
+        "all": "All",
+        "latestBadge": "Latest posts",
+        "latestTitle": "Recent news",
+        "articleCount": "{count, plural, =0 {No articles} =1 {1 article} other {# articles}}",
+        "readTime": "{minutes} min read",
+        "readArticle": "Read article",
+        "empty": "No articles yet.",
+        "paginationLabel": "Articles pagination",
+        "previousPage": "Previous page",
+        "nextPage": "Next page",
+        "noImage": "No image"
     },
     "NewsPage": {
         "hero": {
@@ -531,11 +528,13 @@
     },
     "PartnersPage": {
         "hero": {
-            "breadcrumb": "Partners",
-            "title": "Our partners",
-            "accent": "working with us",
-            "description": "Meet the organisations working alongside Waza and Act."
-        }
+        "badge": "They trust us",
+        "breadcrumb": "Partners",
+        "title": "Our",
+        "accent": "Partners",
+        "description": "Discover the organizations that support our humanitarian mission."
+        },
+            "empty": "No partners available at the moment."
     },
     "GalleryPage": {
         "hero": {

@@ -241,7 +241,7 @@ export function SettingsClient({ initialSettings, currentUserId }: Props) {
                                                 onChange={async (e) => {
                                                     const file = e.target.files?.[0];
                                                     if (!file) return;
-                                                    const res = await startLogoUpload([file], { settingId: "main" });
+                                                    const res = await startLogoUpload([file], { settingId: "logo" });
                                                     if (res?.[0]) {
                                                         setLogoUrl(res[0].url);
                                                         setLogoModified(true);
@@ -268,7 +268,8 @@ export function SettingsClient({ initialSettings, currentUserId }: Props) {
                                             onChange={async (e) => {
                                                 const file = e.target.files?.[0];
                                                 if (!file) return;
-                                                const res = await startFaviconUpload([file], { settingId: "favicon" });
+                                                // ✅ CORRECTION : Utiliser startLogoUpload au lieu de startFaviconUpload
+                                                const res = await startLogoUpload([file], { settingId: "logo" });
                                                 if (res?.[0]) {
                                                     setLogoUrl(res[0].url);
                                                     setLogoModified(true);
@@ -311,7 +312,8 @@ export function SettingsClient({ initialSettings, currentUserId }: Props) {
                                                 onChange={async (e) => {
                                                     const file = e.target.files?.[0];
                                                     if (!file) return;
-                                                    const res = await startFaviconUpload([file]);
+                                                    // ✅ CORRECTION : Ajout du 2ème argument {} pour satisfaire TypeScript
+                                                    const res = await startFaviconUpload([file], {});
                                                     if (res?.[0]) {
                                                         setFaviconUrl(res[0].url);
                                                         setFaviconModified(true);
@@ -338,7 +340,8 @@ export function SettingsClient({ initialSettings, currentUserId }: Props) {
                                             onChange={async (e) => {
                                                 const file = e.target.files?.[0];
                                                 if (!file) return;
-                                                const res = await startFaviconUpload([file]);
+                                                // ✅ CORRECTION : Ajout du 2ème argument {} pour satisfaire TypeScript
+                                                const res = await startFaviconUpload([file], {});
                                                 if (res?.[0]) {
                                                     setFaviconUrl(res[0].url);
                                                     setFaviconModified(true);

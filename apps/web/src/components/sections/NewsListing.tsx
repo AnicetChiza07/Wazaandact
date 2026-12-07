@@ -10,23 +10,36 @@ import {
     ArrowUpRightIcon,
     ClockIcon,
 } from "@phosphor-icons/react";
-import type { Post } from "@/data/posts";
 
 const POSTS_PER_PAGE = 6;
 
-function formatDate(date: string, locale: string) {
+// Type pour les articles
+type ArticleData = {
+    id: string;
+    slug: string;
+    title: string;
+    excerpt: string;
+    imageUrl: string | null;
+    publishedAt: string | null;
+    category: string | null;
+    featured: boolean;
+    readMinutes: number | null;
+};
+
+function formatDate(dateString: string | null, locale: string) {
+    if (!dateString) return "";
     return new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", {
         day: "numeric",
         month: "short",
         year: "numeric",
-    }).format(new Date(`${date}T12:00:00`));
+    }).format(new Date(dateString));
 }
 
 export default function NewsListing({
     posts,
     locale,
 }: {
-    posts: Post[];
+    posts: ArticleData[];
     locale: string;
 }) {
     const t = useTranslations("NewsPage");
@@ -34,17 +47,26 @@ export default function NewsListing({
     const [currentPage, setCurrentPage] = useState(1);
 
     const sortedPosts = useMemo(
-        () => [...posts].sort((a, b) => b.date.localeCompare(a.date)),
+        () =>
+            [...posts].sort((a, b) => {
+                if (!a.publishedAt) return 1;
+                if (!b.publishedAt) return -1;
+                return b.publishedAt.localeCompare(a.publishedAt);
+            }),
         [posts],
     );
 
     const featured = sortedPosts.find((post) => post.featured);
     const otherPosts = sortedPosts.filter(
-        (post) => post.slug !== featured?.slug,
+        (post) => post.id !== featured?.id,
     );
 
     const categories = Array.from(
-        new Set(otherPosts.map((post) => post.category)),
+        new Set(
+            otherPosts
+                .map((post) => post.category)
+                .filter((cat): cat is string => cat !== null),
+        ),
     );
 
     const filteredPosts =
@@ -66,7 +88,7 @@ export default function NewsListing({
     return (
         <section className="section bg-white">
             <div className="container">
-                {/* Article à la une, choisi dans les données */}
+                {/* Article à la une */}
                 {featured && (
                     <div>
                         <h2 className="mb-5 font-display text-[clamp(24px,3vw,32px)] text-ink">
@@ -78,13 +100,21 @@ export default function NewsListing({
                             className="group grid overflow-hidden rounded-[24px] border border-slate-200 bg-white transition-colors hover:border-primary/60 md:grid-cols-2"
                         >
                             <div className="relative min-h-[260px] bg-slate-100 sm:min-h-[340px]">
-                                <Image
-                                    src={featured.image}
-                                    alt={featured.title}
-                                    fill
-                                    sizes="(min-width: 768px) 50vw, 100vw"
-                                    className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                                />
+                                {featured.imageUrl ? (
+                                    <Image
+                                        src={featured.imageUrl}
+                                        alt={featured.title}
+                                        fill
+                                        sizes="(min-width: 768px) 50vw, 100vw"
+                                        className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                                    />
+                                ) : (
+                                    <div className="flex h-full items-center justify-center bg-slate-200">
+                                        <span className="text-slate-400">
+                                            {t("noImage")}
+                                        </span>
+                                    </div>
+                                )}
                             </div>
 
                             <div className="flex flex-col justify-center p-6 min-[481px]:p-8 lg:p-10">
@@ -93,28 +123,40 @@ export default function NewsListing({
                                 </span>
 
                                 <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px]">
-                                    <span className="font-medium text-primary">
-                                        {featured.category}
-                                    </span>
+                                    {featured.category && (
+                                        <span className="font-medium text-primary">
+                                            {featured.category}
+                                        </span>
+                                    )}
 
-                                    <span
-                                        aria-hidden="true"
-                                        className="h-1 w-1 shrink-0 rounded-full bg-slate-300"
-                                    />
+                                    {featured.category &&
+                                        featured.publishedAt && (
+                                            <span
+                                                aria-hidden="true"
+                                                className="h-1 w-1 shrink-0 rounded-full bg-slate-300"
+                                            />
+                                        )}
 
-                                    <time
-                                        dateTime={featured.date}
-                                        className="text-slate-500"
-                                    >
-                                        {formatDate(featured.date, locale)}
-                                    </time>
+                                    {featured.publishedAt && (
+                                        <time
+                                            dateTime={featured.publishedAt}
+                                            className="text-slate-500"
+                                        >
+                                            {formatDate(
+                                                featured.publishedAt,
+                                                locale,
+                                            )}
+                                        </time>
+                                    )}
 
-                                    <span className="inline-flex items-center gap-1.5 text-slate-500">
-                                        <ClockIcon size={15} />
-                                        {t("readTime", {
-                                            minutes: featured.readMinutes,
-                                        })}
-                                    </span>
+                                    {featured.readMinutes && (
+                                        <span className="inline-flex items-center gap-1.5 text-slate-500">
+                                            <ClockIcon size={15} />
+                                            {t("readTime", {
+                                                minutes: featured.readMinutes,
+                                            })}
+                                        </span>
+                                    )}
                                 </div>
 
                                 <h3 className="mt-4 font-display text-[clamp(23px,2.5vw,34px)] font-semibold leading-tight text-ink transition-colors group-hover:text-primary">
@@ -138,7 +180,7 @@ export default function NewsListing({
                     </div>
                 )}
 
-                {/* Séparation entre l’article à la une et les autres actualités */}
+                {/* Séparation */}
                 {featured && (
                     <div
                         aria-hidden="true"
@@ -147,39 +189,41 @@ export default function NewsListing({
                 )}
 
                 {/* Filtres par catégorie */}
-                <div
-                    aria-label={t("categoriesLabel")}
-                    className="mt-8 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                >
-                    <button
-                        type="button"
-                        aria-pressed={activeCategory === "all"}
-                        onClick={() => selectCategory("all")}
-                        className={`shrink-0 rounded-full border px-5 py-2.5 text-[14px] font-medium transition-colors ${
-                            activeCategory === "all"
-                                ? "border-primary bg-primary text-ink"
-                                : "border-slate-200 bg-white text-slate-600 hover:border-primary hover:text-ink"
-                        }`}
+                {categories.length > 0 && (
+                    <div
+                        aria-label={t("categoriesLabel")}
+                        className="mt-8 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                     >
-                        {t("all")}
-                    </button>
-
-                    {categories.map((category) => (
                         <button
-                            key={category}
                             type="button"
-                            aria-pressed={activeCategory === category}
-                            onClick={() => selectCategory(category)}
+                            aria-pressed={activeCategory === "all"}
+                            onClick={() => selectCategory("all")}
                             className={`shrink-0 rounded-full border px-5 py-2.5 text-[14px] font-medium transition-colors ${
-                                activeCategory === category
+                                activeCategory === "all"
                                     ? "border-primary bg-primary text-ink"
                                     : "border-slate-200 bg-white text-slate-600 hover:border-primary hover:text-ink"
-                        }`}
+                            }`}
                         >
-                            {category}
+                            {t("all")}
                         </button>
-                    ))}
-                </div>
+
+                        {categories.map((category) => (
+                            <button
+                                key={category}
+                                type="button"
+                                aria-pressed={activeCategory === category}
+                                onClick={() => selectCategory(category)}
+                                className={`shrink-0 rounded-full border px-5 py-2.5 text-[14px] font-medium transition-colors ${
+                                    activeCategory === category
+                                        ? "border-primary bg-primary text-ink"
+                                        : "border-slate-200 bg-white text-slate-600 hover:border-primary hover:text-ink"
+                                }`}
+                            >
+                                {category}
+                            </button>
+                        ))}
+                    </div>
+                )}
 
                 {/* Grille des autres articles */}
                 <div className="mt-10">
@@ -204,37 +248,55 @@ export default function NewsListing({
                         <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                             {visiblePosts.map((post) => (
                                 <Link
-                                    key={post.slug}
+                                    key={post.id}
                                     href={`/${locale}/actualites/${post.slug}`}
                                     className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-slate-200 bg-white transition-colors hover:border-primary/60"
                                 >
                                     <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
-                                        <Image
-                                            src={post.image}
-                                            alt={post.title}
-                                            fill
-                                            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                                            className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                                        />
+                                        {post.imageUrl ? (
+                                            <Image
+                                                src={post.imageUrl}
+                                                alt={post.title}
+                                                fill
+                                                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                                                className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                                            />
+                                        ) : (
+                                            <div className="flex h-full items-center justify-center bg-slate-200">
+                                                <span className="text-slate-400">
+                                                    {t("noImage")}
+                                                </span>
+                                            </div>
+                                        )}
                                     </div>
 
                                     <div className="flex flex-1 flex-col p-5">
                                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                            <span className="text-[12px] font-semibold uppercase tracking-[0.1em] text-primary">
-                                                {post.category}
-                                            </span>
+                                            {post.category && (
+                                                <span className="text-[12px] font-semibold uppercase tracking-[0.1em] text-primary">
+                                                    {post.category}
+                                                </span>
+                                            )}
 
-                                            <span
-                                                aria-hidden="true"
-                                                className="h-1 w-1 shrink-0 rounded-full bg-slate-300"
-                                            />
+                                            {post.category &&
+                                                post.publishedAt && (
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className="h-1 w-1 shrink-0 rounded-full bg-slate-300"
+                                                    />
+                                                )}
 
-                                            <time
-                                                dateTime={post.date}
-                                                className="text-[12px] text-slate-500"
-                                            >
-                                                {formatDate(post.date, locale)}
-                                            </time>
+                                            {post.publishedAt && (
+                                                <time
+                                                    dateTime={post.publishedAt}
+                                                    className="text-[12px] text-slate-500"
+                                                >
+                                                    {formatDate(
+                                                        post.publishedAt,
+                                                        locale,
+                                                    )}
+                                                </time>
+                                            )}
                                         </div>
 
                                         <h3 className="mt-3 line-clamp-2 font-display text-[21px] font-semibold leading-snug text-ink transition-colors group-hover:text-primary">
@@ -245,23 +307,26 @@ export default function NewsListing({
                                             {post.excerpt}
                                         </p>
 
-                                        <span className="mt-auto flex items-center justify-between gap-3 pt-5">
-                                            <span className="inline-flex items-center gap-1.5 text-[12px] text-slate-500">
-                                                <ClockIcon size={15} />
-                                                {t("readTime", {
-                                                    minutes: post.readMinutes,
-                                                })}
-                                            </span>
+                                        {post.readMinutes && (
+                                            <span className="mt-auto flex items-center justify-between gap-3 pt-5">
+                                                <span className="inline-flex items-center gap-1.5 text-[12px] text-slate-500">
+                                                    <ClockIcon size={15} />
+                                                    {t("readTime", {
+                                                        minutes:
+                                                            post.readMinutes,
+                                                    })}
+                                                </span>
 
-                                            <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink">
-                                                {t("readArticle")}
-                                                <ArrowUpRightIcon
-                                                    size={15}
-                                                    weight="bold"
-                                                    className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                                                />
+                                                <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink">
+                                                    {t("readArticle")}
+                                                    <ArrowUpRightIcon
+                                                        size={15}
+                                                        weight="bold"
+                                                        className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                                                    />
+                                                </span>
                                             </span>
-                                        </span>
+                                        )}
                                     </div>
                                 </Link>
                             ))}

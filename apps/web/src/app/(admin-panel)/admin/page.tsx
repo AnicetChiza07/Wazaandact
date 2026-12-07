@@ -197,13 +197,8 @@ export default async function DashboardPage() {
                             const frSummary = archive.translations.find(t => t.locale === "fr")?.summary || "Aucune description";
                             return (
                                 <div key={archive.id} className="py-3 flex items-start gap-4 first:pt-0 last:pb-0">
-                                    <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 flex-shrink-0 overflow-hidden border border-slate-200">
-                                        {archive.pdf?.url ? (
-                                            // eslint-disable-next-line @next/next/no-img-element
-                                            <img src={archive.pdf.url} alt={frTitle} className="w-full h-full object-cover" />
-                                        ) : (
-                                            <ArchiveIcon size={20} weight="regular" />
-                                        )}
+                                    <div className="flex h-10 w-10 items-center justify-center rounded border border-slate-200 bg-red-50">
+                                        <FileTextIcon size={18} className="text-red-500" weight="regular" />
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <p className="font-semibold text-ink text-sm mb-1">{frTitle}</p>

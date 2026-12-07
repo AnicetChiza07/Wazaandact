@@ -1,20 +1,38 @@
 import Image from "next/image";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
-import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
-
-const partners = [1, 2, 3, 4, 5];
+import { getTranslations } from "next-intl/server";
+import { ArrowRightIcon, HandshakeIcon } from "@phosphor-icons/react/dist/ssr";
+import { db } from "@/lib/db";
 
 type PartnersProps = {
     locale: string;
     showViewAll?: boolean;
+    limit?: number;
 };
 
-export default function Partners({
+export default async function Partners({
     locale,
     showViewAll = true,
+    limit = 5, // Par défaut : 5 partenaires
 }: PartnersProps) {
-    const t = useTranslations("Partners");
+    // Utilisation de getTranslations (version serveur)
+    const t = await getTranslations("Partners");
+
+    // Récupérer les partenaires PUBLISHED depuis la base de données
+    const partners = await db.partner.findMany({
+        where: {
+            status: "PUBLISHED",
+        },
+        orderBy: [
+            { sortOrder: "asc" },
+            { publishedAt: "desc" },
+        ],
+        take: limit, 
+        include: {
+            logo: true,
+            translations: true,
+        },
+    });
 
     return (
         <section className="section bg-white">
@@ -36,25 +54,50 @@ export default function Partners({
                     </p>
                 </div>
 
-                <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-                    {partners.map((number) => (
-                        <div
-                            key={number}
-                            className="group flex h-[140px] items-center justify-center rounded-[20px] border border-slate-200 bg-white p-6 transition-colors duration-300 hover:border-primary/60"
-                        >
-                            <Image
-                                src={`/images/part-${number}.png`}
-                                alt={t(`items.part${number}`)}
-                                width={180}
-                                height={90}
-                                sizes="(max-width: 640px) 40vw, (max-width: 1024px) 28vw, 18vw"
-                                className="max-h-[64px] max-w-[150px] object-contain transition-transform duration-300 group-hover:scale-[1.03]"
-                            />
-                        </div>
-                    ))}
-                </div>
+                {/* Message si aucun partenaire */}
+                {partners.length === 0 ? (
+                    <div className="mt-12 flex flex-col items-center justify-center py-16 text-center">
+                        <HandshakeIcon size={64} className="mb-4 text-slate-300" />
+                        <p className="text-lg text-slate-500">
+                            {t("empty")}
+                        </p>
+                    </div>
+                ) : (
+                    // Affichage dynamique des partenaires
+                    <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+                        {partners.map((partner) => {
+                            const translation = partner.translations.find(
+                                (t) => t.locale === locale
+                            );
+                            const altText = translation?.name ?? "Partenaire";
 
-                {showViewAll && (
+                            return (
+                                <div
+                                    key={partner.id}
+                                    className="group flex h-[140px] items-center justify-center rounded-[20px] border border-slate-200 bg-white p-6 transition-colors duration-300 hover:border-primary/60"
+                                >
+                                    {partner.logo ? (
+                                        <Image
+                                            src={partner.logo.url}
+                                            alt={altText}
+                                            width={180}
+                                            height={90}
+                                            sizes="(max-width: 640px) 40vw, (max-width: 1024px) 28vw, 18vw"
+                                            className="max-h-[64px] max-w-[150px] object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+                                        />
+                                    ) : (
+                                        <HandshakeIcon
+                                            size={48}
+                                            className="text-slate-300"
+                                        />
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
+
+                {showViewAll && partners.length > 0 && (
                     <div className="mt-10 flex justify-center">
                         <Link
                             href={`/${locale}/partners`}

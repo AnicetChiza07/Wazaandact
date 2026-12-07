@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { createAuditLog } from "@/lib/audit";
+import { Prisma } from "@/generated/prisma/client"; // ✅ Ajout pour Prisma.JsonNull
 import type { SocialMediaLinks } from "@/lib/settings-helpers";
 
 type ActionResult = { success: boolean; error?: string; message?: string };
@@ -55,10 +56,14 @@ async function getOrCreateMediaAsset(media: LogoMediaData, existingUrl?: string 
 }
 
 export async function getSiteSettings() {
-    const settings = await db.siteSetting.findFirst();
+    const settings = await db.siteSetting.findFirst({
+        include: {
+            logo: true,      // ✅ Ajout pour récupérer l'URL du logo
+            favicon: true,   // ✅ Ajout pour récupérer l'URL du favicon
+        },
+    });
 
     if (!settings) {
-        // Créer des paramètres par défaut si ça n'existe pas
         const defaultSettings = await db.siteSetting.create({
             data: {
                 siteName: "Waza and Act",
@@ -76,13 +81,22 @@ export async function updateSiteSettings(data: SettingsFormData, actorId?: strin
     }
 
     try {
-        const existing = await db.siteSetting.findFirst();
+        // ✅ Ajout de l'include pour pouvoir lire existing?.logo?.url
+        const existing = await db.siteSetting.findFirst({
+            include: {
+                logo: true,
+                favicon: true,
+            },
+        });
 
         const existingLogoUrl = existing?.logo?.url ?? null;
         const existingFaviconUrl = existing?.favicon?.url ?? null;
 
         const logoMediaId = await getOrCreateMediaAsset(data.logoMedia ?? null, existingLogoUrl);
         const faviconMediaId = await getOrCreateMediaAsset(data.faviconMedia ?? null, existingFaviconUrl);
+
+        // ✅ Utilisation de Prisma.JsonNull au lieu de null pour le champ JSON
+        const socialMediaPayload = data.socialMedia ? data.socialMedia : Prisma.JsonNull;
 
         if (existing) {
             await db.siteSetting.update({
@@ -93,7 +107,7 @@ export async function updateSiteSettings(data: SettingsFormData, actorId?: strin
                     contactEmail: data.contactEmail?.trim() || null,
                     contactPhone: data.contactPhone?.trim() || null,
                     address: data.address?.trim() || null,
-                    socialMedia: data.socialMedia || null,
+                    socialMedia: socialMediaPayload,
                     logoMediaId,
                     faviconMediaId,
                 },
@@ -106,14 +120,13 @@ export async function updateSiteSettings(data: SettingsFormData, actorId?: strin
                     contactEmail: data.contactEmail?.trim() || null,
                     contactPhone: data.contactPhone?.trim() || null,
                     address: data.address?.trim() || null,
-                    socialMedia: data.socialMedia || null,
+                    socialMedia: socialMediaPayload,
                     logoMediaId,
                     faviconMediaId,
                 },
             });
         }
 
-        // ✅ LOG D'AUDIT
         await createAuditLog({
             actorId,
             action: "update",
@@ -121,6 +134,7 @@ export async function updateSiteSettings(data: SettingsFormData, actorId?: strin
             changes: { siteName: data.siteName },
         });
     } catch (error: unknown) {
+        console.error("Erreur updateSiteSettings:", error);
         return { success: false, error: "Erreur lors de la mise à jour." };
     }
 

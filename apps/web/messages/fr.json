@@ -418,19 +418,20 @@
             "accent": "sur le terrain",
             "description": "Découvrez les actions, les initiatives et les nouvelles de Waza and Act auprès des communautés."
         },
-        "categoriesLabel": "Filtrer les actualités par catégorie",
-        "all": "Tout",
         "featuredHeading": "À la une",
-        "featured": "À la une",
+        "featured": "Article à la une",
+        "categoriesLabel": "Filtrer par catégorie",
+        "all": "Toutes",
+        "latestBadge": "Dernières publications",
+        "latestTitle": "Actualités récentes",
+        "articleCount": "{count, plural, =0 {Aucun article} =1 {1 article} other {# articles}}",
         "readTime": "{minutes} min de lecture",
-        "readArticle": "Lire l’article",
-        "latestBadge": "Nos publications",
-        "latestTitle": "Dernières actualités",
-        "articleCount": "{count, plural, one {# article} other {# articles}}",
-        "empty": "Aucun article ne correspond à cette catégorie pour le moment.",
-        "paginationLabel": "Pagination des actualités",
+        "readArticle": "Lire l'article",
+        "empty": "Aucun article pour le moment.",
+        "paginationLabel": "Pagination des articles",
         "previousPage": "Page précédente",
-        "nextPage": "Page suivante"
+        "nextPage": "Page suivante",
+        "noImage": "Pas d'image"
     },
     "ArticlePage": {
         "breadcrumb": "Actualités",
@@ -517,12 +518,15 @@
         "relatedJobs": "Autres offres de cette catégorie"
     },
     "PartnersPage": {
-    "hero": {
-            "breadcrumb": "Partenaires",
-            "title": "Nos partenaires",
-            "accent": "à nos côtés",
-            "description": "Découvrez les organisations qui collaborent avec Waza and Act."
-        }
+        "hero": {
+                "badge": "Ils nous font confiance",
+                "breadcrumb": "Partenaires",
+                "title": "Nos",
+                "accent": "Partenaires",
+                "description": "Découvrez les organisations qui soutiennent notre mission humanitaire en RDC.",
+                "viewAll": "Voir tous les partenaires"
+            },
+            "empty": "Aucun partenaire pour le moment."
     },
     "GalleryPage": {
         "hero": {
