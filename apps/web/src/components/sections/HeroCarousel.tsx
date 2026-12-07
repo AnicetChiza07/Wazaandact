@@ -152,7 +152,7 @@ export default function HeroCarousel({ locale }: { locale: string }) {
                                 </span>
 
                                 <h1
-                                    className="animate-fade-up max-w-[820px] text-[clamp(28px,4vw,50px)] font-semibold leading-[1.15] tracking-[-0.01em] text-white"
+                                    className="animate-fade-up max-w-[820px] text-3xl sm:text-4xl md:text-5xl lg:text-[50px] font-semibold leading-[1.15] tracking-[-0.01em] text-white"
                                     style={{ animationDelay: "180ms" }}
                                 >
                                     {t(`slides.${index}.title`)}{" "}
