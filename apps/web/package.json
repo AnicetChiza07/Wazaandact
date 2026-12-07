@@ -9,8 +9,8 @@
     "lint": "eslint"
   },
   "engines": {
-    "node": "20.x"
-  },
+    "node": "26.x"
+},
   "dependencies": {
     "@better-auth/prisma-adapter": "1.7.29",
     "@phosphor-icons/react": "^2.1.10",
