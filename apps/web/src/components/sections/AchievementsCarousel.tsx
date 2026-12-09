@@ -46,32 +46,12 @@ export default function AchievementsCarousel({ items }: Props) {
     };
 
     const arrowClass = (visible: boolean) =>
-        `absolute top-1/2 z-20 flex h-[44px] w-[44px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-slate-300 bg-white text-ink transition-colors duration-300 hover:border-primary hover:text-primary md:h-[52px] md:w-[52px] ${
+        `flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-slate-300 bg-white text-ink transition-colors duration-300 hover:border-primary hover:text-primary md:h-[52px] md:w-[52px] ${
             visible ? "opacity-100" : "pointer-events-none opacity-0"
         }`;
 
     return (
-        <div className="relative mt-10 min-[481px]:mt-14">
-            {/* Boutons de navigation */}
-            <button
-                type="button"
-                onClick={() => scrollByCard(-1)}
-                aria-label="Précédent"
-                tabIndex={canPrev ? 0 : -1}
-                className={`${arrowClass(canPrev)} left-2 md:left-4`}
-            >
-                <ArrowLeftIcon size={20} weight="regular" className="md:size-[22]" />
-            </button>
-            <button
-                type="button"
-                onClick={() => scrollByCard(1)}
-                aria-label="Suivant"
-                tabIndex={canNext ? 0 : -1}
-                className={`${arrowClass(canNext)} right-2 md:right-4`}
-            >
-                <ArrowRightIcon size={20} weight="regular" className="md:size-[22]" />
-            </button>
-
+        <div className="mt-10 min-[481px]:mt-14">
             <ul
                 ref={trackRef}
                 onScroll={update}
@@ -122,6 +102,28 @@ export default function AchievementsCarousel({ items }: Props) {
                     </li>
                 ))}
             </ul>
+
+            {/* Boutons de navigation centrés en bas */}
+            <div className="mt-6 flex items-center justify-center gap-4">
+                <button
+                    type="button"
+                    onClick={() => scrollByCard(-1)}
+                    aria-label="Précédent"
+                    tabIndex={canPrev ? 0 : -1}
+                    className={arrowClass(canPrev)}
+                >
+                    <ArrowLeftIcon size={20} weight="regular" className="md:size-[22]" />
+                </button>
+                <button
+                    type="button"
+                    onClick={() => scrollByCard(1)}
+                    aria-label="Suivant"
+                    tabIndex={canNext ? 0 : -1}
+                    className={arrowClass(canNext)}
+                >
+                    <ArrowRightIcon size={20} weight="regular" className="md:size-[22]" />
+                </button>
+            </div>
         </div>
     );
 }

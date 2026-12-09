@@ -22,7 +22,7 @@ const VISIBLE_SIDE = 2;
 /** Réglages selon la distance à l'image active (ajusté pour un meilleur rendu mobile) */
 const LOOK = [
     { x: 0, scale: 1, blur: 0, veil: 0, tilt: 0, inset: 0 },
-    { x: 35, scale: 0.92, blur: 0, veil: 0.15, tilt: 8, inset: 5 }, // Décalé et incliné moins fort pour bien "dépasser" sur mobile
+    { x: 35, scale: 0.92, blur: 0, veil: 0.15, tilt: 8, inset: 5 },
     { x: 65, scale: 0.85, blur: 3, veil: 0.3, tilt: 12, inset: 9 },
 ] as const;
 
@@ -102,8 +102,8 @@ export default function GalleryCarousel({ items }: Props) {
                     onKeyDown={handleKeyDown}
                     onPointerDown={(event) => { pointerStartX.current = event.clientX; }}
                     onPointerUp={handlePointerUp}
-                    // ✅ HAUTEUR MOBILE AUGMENTÉE pour de meilleures proportions
-                    className="relative h-[380px] touch-pan-y select-none [perspective:1400px] focus-visible:outline-offset-[-4px] min-[481px]:h-[400px] lg:h-[460px]"
+                    // ✅ HAUTEUR AJUSTÉE pour ordinateur (480px) pour de belles proportions
+                    className="relative h-[380px] touch-pan-y select-none [perspective:1400px] focus-visible:outline-offset-[-4px] min-[481px]:h-[400px] lg:h-[480px]"
                 >
                     {items.map((image, index) => {
                         const offset = offsetOf(index);
@@ -121,8 +121,8 @@ export default function GalleryCarousel({ items }: Props) {
                                 aria-label={`${index + 1} / ${total}`}
                                 aria-current={isActive}
                                 tabIndex={visible ? 0 : -1}
-                                // ✅ LARGEUR MOBILE AUGMENTÉE : 85vw avec un max de 340px
-                                className={`absolute left-0 right-0 mx-auto w-[85vw] max-w-[340px] cursor-pointer overflow-hidden rounded-[24px] bg-slate-100 transition-[transform,opacity,filter,top,bottom] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] min-[481px]:w-[420px] lg:w-[560px] ${
+                                // ✅ LARGEUR RÉDUITE sur ordinateur : lg:w-[600px] et lg:max-w-[600px]
+                                className={`absolute left-0 right-0 mx-auto w-[85vw] max-w-[340px] min-[481px]:w-[420px] min-[481px]:max-w-[420px] lg:w-[600px] lg:max-w-[600px] cursor-pointer overflow-hidden rounded-[24px] bg-slate-100 transition-[transform,opacity,filter,top,bottom] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                                     visible ? "opacity-100" : "pointer-events-none opacity-0"
                                 } ${distance === 1 ? "max-md:blur-[2px]" : ""} ${
                                     distance === 2 ? "max-md:pointer-events-none max-md:opacity-0" : ""
@@ -139,8 +139,8 @@ export default function GalleryCarousel({ items }: Props) {
                                     src={image.src}
                                     alt={image.title || "Image de la galerie"}
                                     fill
-                                    // ✅ SIZES OPTIMISÉ pour charger la bonne résolution sur mobile (connexion lente)
-                                    sizes="(min-width: 1024px) 560px, (min-width: 481px) 420px, 85vw"
+                                    // ✅ SIZES mis à jour pour correspondre à la nouvelle largeur (600px)
+                                    sizes="(min-width: 1024px) 600px, (min-width: 481px) 420px, 85vw"
                                     quality={92}
                                     priority={isActive}
                                     draggable={false}
