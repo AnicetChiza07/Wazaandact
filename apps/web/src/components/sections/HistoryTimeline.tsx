@@ -122,6 +122,7 @@ export default function HistoryTimeline() {
     return (
         <section className="section overflow-hidden bg-white">
             <div className="container">
+                {/* En-tête */}
                 <div className="flex flex-col gap-6 min-[481px]:flex-row min-[481px]:items-end min-[481px]:justify-between">
                     <div>
                         <span className="inline-flex w-fit items-center rounded-full border border-neutral-400/50 px-4 py-2 text-[12px] font-normal uppercase tracking-[0.14em] text-ink">
@@ -140,7 +141,8 @@ export default function HistoryTimeline() {
                         </p>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-3">
+                    {/* Boutons de navigation - visibles uniquement sur desktop */}
+                    <div className="hidden shrink-0 items-center gap-3 lg:flex">
                         <button
                             type="button"
                             onClick={() => scrollByMilestone(-1)}
@@ -163,20 +165,65 @@ export default function HistoryTimeline() {
                     </div>
                 </div>
 
+                {/* MOBILE : Timeline verticale */}
+                <div className="relative mt-10 lg:hidden">
+                    {/* Ligne verticale à gauche */}
+                    <div
+                        aria-hidden="true"
+                        className="absolute left-[31px] top-0 bottom-0 w-[2px] bg-slate-200"
+                    />
+
+                    {/* Liste verticale des étapes */}
+                    <ol className="relative flex flex-col gap-8">
+                        {milestones.map((id, index) => {
+                            const isFirst = index === 0;
+
+                            return (
+                                <li
+                                    key={id}
+                                    className="relative flex items-start gap-6"
+                                >
+                                    {/* Point de la timeline */}
+                                    <div className="relative z-10 flex shrink-0 items-center justify-center">
+                                        <span
+                                            className={`flex shrink-0 items-center justify-center whitespace-pre-line rounded-full text-center font-semibold leading-tight ${
+                                                isFirst
+                                                    ? "h-[64px] w-[64px] border-[3px] border-primary bg-primary px-2 text-[11px] text-ink"
+                                                    : "h-[54px] w-[54px] border-2 border-primary bg-white px-1 text-[11px] text-ink"
+                                            }`}
+                                        >
+                                            {t(`items.${id}.date`)}
+                                        </span>
+                                    </div>
+
+                                    {/* Carte */}
+                                    <div className="flex-1 pt-2">
+                                        <MilestoneCard
+                                            id={id}
+                                            highlighted={isFirst}
+                                        />
+                                    </div>
+                                </li>
+                            );
+                        })}
+                    </ol>
+                </div>
+
+                {/* DESKTOP : Timeline horizontale en zigzag */}
                 <div
                     ref={trackRef}
                     onScroll={update}
-                    className="mt-8 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    className="mt-8 hidden overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:block"
                 >
-                    <ol className="relative flex h-[470px] w-max min-w-full gap-6 lg:h-[560px]">
+                    <ol className="relative flex h-[560px] w-max min-w-full gap-6">
                         {/* Ligne de la frise */}
                         <span
                             aria-hidden="true"
-                            className="absolute left-[140px] right-[140px] top-[calc(50%-1px)] h-[2px] bg-slate-200 lg:left-[160px] lg:right-[160px]"
+                            className="absolute left-[160px] right-[160px] top-[calc(50%-1px)] h-[2px] bg-slate-200"
                         />
                         <span
                             aria-hidden="true"
-                            className="absolute left-[140px] top-[calc(50%-1px)] h-[2px] bg-primary transition-[width] duration-300 lg:left-[160px]"
+                            className="absolute left-[160px] top-[calc(50%-1px)] h-[2px] bg-primary transition-[width] duration-300"
                             style={{ width: `${progress}%` }}
                         />
 
@@ -188,13 +235,12 @@ export default function HistoryTimeline() {
                                 <li
                                     key={id}
                                     data-timeline-card
-                                    className="group relative grid h-full w-[280px] shrink-0 grid-rows-[1fr_76px_0fr] lg:w-[320px] lg:grid-rows-[1fr_84px_1fr]"
+                                    className="group relative grid h-full w-[320px] shrink-0 grid-rows-[1fr_84px_1fr]"
                                 >
-                                    {/* Mobile : toutes les cartes au-dessus de la ligne.
-                                        Desktop : les cartes alternent en zigzag. */}
+                                    {/* Cartes au-dessus */}
                                     <div
                                         className={`row-start-1 flex items-end pb-4 ${
-                                            isAbove ? "" : "lg:hidden"
+                                            isAbove ? "" : "hidden"
                                         }`}
                                     >
                                         <MilestoneCard
@@ -203,8 +249,9 @@ export default function HistoryTimeline() {
                                         />
                                     </div>
 
+                                    {/* Cartes en-dessous */}
                                     {!isAbove && (
-                                        <div className="row-start-3 hidden items-start pt-4 lg:flex">
+                                        <div className="row-start-3 flex items-start pt-4">
                                             <MilestoneCard
                                                 id={id}
                                                 highlighted={false}
@@ -219,14 +266,14 @@ export default function HistoryTimeline() {
                                             className={`absolute left-1/2 w-px -translate-x-1/2 bg-slate-300 ${
                                                 isAbove
                                                     ? "top-0 h-1/2"
-                                                    : "top-0 h-1/2 lg:top-1/2 lg:h-1/2"
+                                                    : "top-1/2 h-1/2"
                                             }`}
                                         />
 
                                         <span
                                             className={`relative z-10 flex shrink-0 items-center justify-center whitespace-pre-line rounded-full text-center font-semibold leading-tight ${
                                                 isFirst
-                                                    ? "h-[76px] w-[76px] border-[3px] border-primary bg-primary px-2 text-[11px] text-ink lg:h-[84px] lg:w-[84px]"
+                                                    ? "h-[84px] w-[84px] border-[3px] border-primary bg-primary px-2 text-[11px] text-ink"
                                                     : "h-[62px] w-[62px] border-2 border-primary bg-white px-1 text-[11px] text-ink"
                                             }`}
                                         >
